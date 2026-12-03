@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import statut_scan %}
+{% block contenu %}
+<h1>Analyser une page</h1>
+<p class="intro">VYNT Acces charge la page dans un navigateur, la teste avec axe-core et traduit les résultats en constats RGAA, en français, avec la correction à faire.</p>
+
+{% if erreur %}
+<div class="message message--erreur" id="resume-erreurs" tabindex="-1" data-focus>
+  <h2 class="message__titre">L'analyse n'a pas pu démarrer</h2>
+  <p><a href="#url">{{ erreur }}</a></p>
+</div>
+{% endif %}
+
+<form class="formulaire" method="post" action="/scans" novalidate>
+  <div class="champ">
+    <label class="champ__etiquette" for="url">Adresse de la page <span class="champ__obligatoire">(obligatoire)</span></label>
+    <p class="champ__aide" id="url-aide">Exemple : https://exemple.fr/contact. L'analyse prend de 10 à 30 secondes.</p>
+    {% if erreur %}<p class="champ__erreur" id="url-erreur"><span class="visuellement-cache">Erreur : </span>{{ erreur }}</p>{% endif %}
+    <input class="champ__saisie" type="text" inputmode="url" id="url" name="url" autocomplete="url" spellcheck="false"
+           aria-required="true" value="{{ saisie or '' }}"
+           aria-describedby="url-aide{% if erreur %} url-erreur{% endif %}" {% if erreur %}aria-invalid="true"{% endif %}>
+  </div>
+  <button class="bouton bouton--primaire" type="submit">Lancer l'analyse</button>
+</form>
+
+{% if recents %}
+<section class="section" aria-labelledby="titre-recents">
+  <h2 id="titre-recents">Analyses récentes</h2>
+  <ul class="liste-scans">
+    {% for e in recents %}
+    <li>
+      <a href="/scans/{{ e.id }}">{{ e.titre or e.url }}</a>
+      <span class="liste-scans__meta">{{ e.url }} · {{ e.cree_le | date_locale }}</span>
+      {{ statut_scan(e.statut) }}
+    </li>
+    {% endfor %}
+  </ul>
+  <p><a href="/historique">Voir tout l'historique</a></p>
+</section>
+{% endif %}
+{% endblock %}

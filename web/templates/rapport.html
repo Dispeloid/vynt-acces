@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pastille, priorite %}
+{% set syn = r.synthese %}
+{% set m = r.aide_manuelle %}
+{% block contenu %}
+<h1>Rapport d'accessibilité</h1>
+<p class="url">{{ r.page.url_finale or etat.url }}</p>
+<p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }} · {{ r.outil.nom }} {{ r.outil.version }}</p>
+<div class="actions">
+  {% if couverture %}<a class="bouton bouton--primaire" href="/scans/{{ etat.id }}/grille">{% if bilan.evalues %}Reprendre la grille d'évaluation{% else %}Évaluer les 106 critères{% endif %}</a>{% endif %}
+  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport (JSON)</a>
+  {% if m and m.captures and m.captures.page %}<a class="bouton bouton--secondaire" href="{{ base_fichiers }}{{ m.captures.page }}">Voir la capture de la page</a>{% endif %}
+  <a class="bouton bouton--secondaire" href="/">Nouvelle analyse</a>
+</div>
+
+<section class="section" aria-labelledby="titre-synthese">
+  <h2 id="titre-synthese">Synthèse</h2>
+  <ul class="cartes">
+    <li class="carte">
+      <p class="carte__chiffre">{{ syn.constats }}</p>
+      <p class="carte__libelle">constat(s) à corriger</p>
+      <p class="carte__detail">P1 : {{ syn.par_priorite.P1 }} · P2 : {{ syn.par_priorite.P2 }} · P3 : {{ syn.par_priorite.P3 }}</p>
+    </li>
+    {% if syn.contraste_textes %}{% set ct = syn.contraste_textes %}
+    <li class="carte">
+      <p class="carte__chiffre">{{ ct.echec_aa }}</p>
+      <p class="carte__libelle">texte(s) sous le contraste AA</p>
+      <p class="carte__detail">{{ ct.testes }} testé(s) · {{ ct.aa_et_aaa }} AA et AAA · {{ ct.aa_seulement }} AA seulement · {{ ct.a_verifier }} à vérifier</p>
+    </li>
+    {% endif %}
+    {% if syn.couverture_rgaa %}{% set cv = syn.couverture_rgaa %}
+    <li class="carte">
+      <p class="carte__chiffre">{{ cv.par_resultat.erreur }}</p>
+      <p class="carte__libelle">critère(s) RGAA avec erreur détectée</p>
+      <p class="carte__detail">sur {{ cv.criteres }} · {{ cv.par_resultat.get("indice", 0) }} avec indice · {{ cv.par_resultat.get("sans_objet_probable", 0) }} probablement sans objet · {{ cv.par_resultat.manuel }} à vérifier à la main</p>
+    </li>
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.taux_conformite | taux }}</p>
+      <p class="carte__libelle">taux de conformité RGAA{% if bilan.evalues and bilan.provisoire %} provisoire{% endif %}</p>
+      <p class="carte__detail">{% if bilan.evalues %}{{ bilan.evalues }} critère(s) évalué(s) sur {{ bilan.criteres_total }} dans la <a href="/scans/{{ etat.id }}/grille">grille d'évaluation</a>{% else %}Pas encore évalué : <a href="/scans/{{ etat.id }}/grille">remplir la grille d'évaluation</a>{% endif %}</p>
+    </li>
+    {% endif %}
+  </ul>
+  <p class="note">Un résultat automatisé ne vaut pas conformité : la plupart des critères RGAA demandent un contrôle humain. Voir la <a href="#couverture">couverture des 106 critères</a>.</p>
+</section>
+
+<nav class="sommaire" aria-labelledby="titre-sommaire">
+  <h2 id="titre-sommaire">Sommaire du rapport</h2>
+  <ul>
+    <li><a href="#corriger">Ce qu'il faut corriger</a></li>
+    {% if structure %}<li><a href="#structure">Structure de la page</a></li>{% endif %}
+    {% if r.contrastes %}<li><a href="#contraste">Contraste du texte</a></li>{% endif %}
+    {% if couverture %}<li><a href="#couverture">Couverture des 106 critères RGAA</a></li>{% endif %}
+    {% if m %}<li><a href="#matiere">Matière pour les vérifications à la main</a></li>{% endif %}
+    <li><a href="#limites">Limites</a></li>
+  </ul>
+</nav>
+
+<section class="section" id="corriger" aria-labelledby="titre-corriger" tabindex="-1">
+  <h2 id="titre-corriger">Ce qu'il faut corriger</h2>
+  {% if not r.constats %}<p>Aucun constat automatisé sur cette page. Les vérifications à la main restent à faire.</p>{% endif %}
+  {% for p in ["P1", "P2", "P3"] %}
+    {% set items = r.constats | selectattr("priorite", "equalto", p) | list %}
+    {% if items %}
+    <h3>{{ PRIORITES[p] }} ({{ items | length }})</h3>
+    {% for c in items %}
+    <article class="constat" aria-labelledby="{{ c.id }}">
+      <h4 id="{{ c.id }}" class="constat__titre">{{ c.id }} : {{ c.titre }}</h4>
+      <p class="constat__pastilles">{{ priorite(c.priorite) }} {{ pastille("Critère " ~ c.critere_rgaa) }} {{ pastille("Effort " ~ c.effort) }} {{ pastille("Confiance " ~ c.confiance, "neutre") }}</p>
+      <dl class="constat__details">
+        <dt>Pour qui c'est un problème</dt><dd>{{ c.impact_utilisateur }}</dd>
+        <dt>Que faire</dt><dd>{{ c.recommandation }}</dd>
+        {% if c.correctif %}<dt>Exemple de correction</dt><dd><pre class="code"><code>{{ c.correctif }}</code></pre></dd>{% endif %}
+        <dt>Critère RGAA</dt>
+        <dd>{{ c.critere_rgaa }} ({{ c.theme }}) : « {{ c.critere_intitule }} »{% if c.lien_rgaa %} · <a href="{{ c.lien_rgaa }}">fiche du critère {{ c.critere_rgaa }}<span class="visuellement-cache"> (site du RGAA)</span></a>{% endif %}</dd>
+        <dt>Confiance {{ c.confiance }}</dt><dd>{{ c.raison_confiance }}{% if c.note_correspondance %} {{ c.note_correspondance }}{% endif %}</dd>
+      </dl>
+      <details class="depliant">
+        <summary>{{ c.nombre_elements }} élément(s) concerné(s){% if c.nombre_elements > c.elements | length %}, {{ c.elements | length }} affichés{% endif %}</summary>
+        <ul class="elements">
+          {% for e in c.elements %}
+          <li>
+            <p><code>{{ cible_txt(e) }}</code></p>
+            <p>{{ e.resume }}</p>
+            {% if e.vocalisation %}<p>Lecteur d'écran (approximation) : « {{ e.vocalisation.annonce }} »{% if e.vocalisation.source_du_nom_fr %}, nom tiré de : {{ e.vocalisation.source_du_nom_fr }}{% endif %}</p>{% endif %}
+            {% if e.html %}<pre class="code"><code>{{ e.html }}</code></pre>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% if c.reference %}<p class="note"><a href="{{ c.reference }}" hreflang="en">Documentation de la règle axe {{ c.regle_axe }}<span class="visuellement-cache"> (en anglais)</span></a></p>{% endif %}
+    </article>
+    {% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% if r.a_verifier_axe %}
+  <h3>Points que l'outil n'a pas pu trancher</h3>
+  <ul>{% for x in r.a_verifier_axe %}<li>{{ x.titre }} ({{ x.nombre_elements }} élément(s)) : {{ x.message }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+{% if structure %}
+<section class="section" id="structure" aria-labelledby="titre-structure" tabindex="-1">
+  <h2 id="titre-structure">Structure de la page</h2>
+  {% set rs = r.structure.resume %}
+  <p>{{ rs.titres }} titre(s) dont {{ rs.h1 }} h1, {{ rs.reperes }} repère(s), {{ rs.sauts_de_niveau }} saut(s) de niveau. Chaque constat est rattaché au dernier titre qui le précède.</p>
+  <ul class="arbre">
+    {% for n in structure recursive %}
+    <li>
+      <span class="arbre__libelle">{{ n.libelle }}</span>
+      {% for d in n.details %}<span class="arbre__detail{% if d.startswith('⚠') %} arbre__detail--alerte{% endif %}">{{ d }}</span>{% endfor %}
+      {% if n.enfants %}<ul>{{ loop(n.enfants) }}</ul>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if r.contrastes %}
+<section class="section" id="contraste" aria-labelledby="titre-contraste" tabindex="-1">
+  <h2 id="titre-contraste">Contraste du texte : AA (RGAA) et AAA (WCAG)</h2>
+  <p>AA correspond au critère RGAA 3.2 : un échec est une non-conformité. AAA vient de WCAG (1.4.6) et s'affiche en plus, le RGAA s'arrête au niveau AA.</p>
+  {% if contrastes %}
+  <div class="tableau-defilant" role="region" aria-label="Tableau des contrastes" tabindex="0">
+  <table class="tableau">
+    <caption class="visuellement-cache">Textes qui n'atteignent pas AA et AAA à la fois</caption>
+    <thead><tr><th scope="col">Élément</th><th scope="col">Ratio</th><th scope="col">Taille et graisse</th><th scope="col">AA (RGAA 3.2)</th><th scope="col">AAA (WCAG 1.4.6)</th></tr></thead>
+    <tbody>
+    {% for c in contrastes %}
+      <tr>
+        <td><code>{{ cible_txt(c) }}</code></td>
+        <td>{{ (c.ratio | nombre) ~ ":1" if c.ratio else "non mesuré" }}</td>
+        <td>{{ taille_txt(c) }}</td>
+        <td>{{ pastille(STATUT_LABEL.get(c.statut_aa, c.statut_aa), {"ok": "succes", "echec": "erreur"}.get(c.statut_aa, "alerte")) }} seuil {{ c.seuil_aa | nombre }}:1</td>
+        <td>{{ pastille(STATUT_LABEL.get(c.statut_aaa, c.statut_aaa), {"ok": "succes", "echec": "neutre"}.get(c.statut_aaa, "alerte")) }} seuil {{ c.seuil_aaa | nombre }}:1</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p>Tous les textes testés atteignent AA et AAA.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if couverture %}
+<section class="section" id="couverture" aria-labelledby="titre-couverture" tabindex="-1">
+  <h2 id="titre-couverture">Couverture des 106 critères RGAA</h2>
+  <p>{{ phrase_couverture }}</p>
+  <p class="note">« Aucune erreur détectée » ne veut pas dire « conforme », et « probablement sans objet » reste à confirmer. Votre réponse pour chaque critère se donne dans la <a href="/scans/{{ etat.id }}/grille">grille d'évaluation</a>.</p>
+  {% for theme, crits in couverture.items() %}
+  {% set i_theme = loop.index %}
+  {% set nb_err = crits | selectattr("resultat", "equalto", "erreur") | list | length %}
+  {% set nb_ind = crits | selectattr("resultat", "equalto", "indice") | list | length %}
+  <details class="depliant theme" {% if nb_err or nb_ind %}open{% endif %}>
+    <summary><span class="theme__nom">{{ theme }}</span> : {{ crits | length }} critère(s){% if nb_err %}, {{ nb_err }} avec erreur{% endif %}{% if nb_ind %}, {{ nb_ind }} avec indice{% endif %}</summary>
+    <ul class="criteres">
+      {% for c in crits %}
+      <li class="critere" id="critere-{{ c.numero }}">
+        <p class="critere__entete"><a href="{{ c.lien }}"><span class="visuellement-cache">Critère </span>{{ c.numero }}<span class="visuellement-cache"> (fiche sur le site du RGAA)</span></a> {{ c.intitule }}</p>
+        <p class="critere__statut">{{ pastille(c.resultat_fr, TON_RESULTAT[c.resultat]) }} <span class="critere__methode">Méthode : {{ c.methode_fr | lower }}</span>{% for id in c.constats %} · <a href="#{{ id }}">{{ id }}</a>{% endfor %}</p>
+        {% if c.aide %}
+          {% if c.aide.raison_sans_objet %}<p>Pourquoi : {{ c.aide.raison_sans_objet }}.</p>{% endif %}
+          {% for i in c.aide.indices or [] %}<p class="critere__indice">Indice : {{ i }}</p>{% endfor %}
+          <p class="critere__consigne">Comment vérifier : {{ c.aide.consigne }}{% if c.aide.portee == "site" %} Se juge sur plusieurs pages du site.{% endif %}</p>
+        {% endif %}
+        {% set ev = evaluation.get(c.numero) %}
+        {% if ev and ev.statut in STATUTS_GRILLE %}
+        <p class="critere__statut">Votre évaluation : {{ pastille(STATUTS_GRILLE[ev.statut], TON_GRILLE[ev.statut]) }} <a href="/scans/{{ etat.id }}/grille?ouvert={{ i_theme }}#grille-{{ c.numero }}">Modifier<span class="visuellement-cache"> l'évaluation du critère {{ c.numero }}</span></a></p>
+        {% endif %}
+        {% if ev and ev.note %}<p class="verdict__note-lue">Note : {{ ev.note }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if m %}
+<section class="section" id="matiere" aria-labelledby="titre-matiere" tabindex="-1">
+  <h2 id="titre-matiere">Matière pour les vérifications à la main</h2>
+  <p>L'outil ne juge pas ces éléments : il les rassemble pour que la vérification aille vite.</p>
+  {% set pr = m.presence %}
+  <p>Sur la page : {{ pr.images }} image(s) dont {{ pr.images_decoratives }} décorative(s), {{ pr.liens }} lien(s), {{ pr.champs }} champ(s), {{ pr.tableaux }} tableau(x), {{ pr.medias }} média(s), {{ pr.cadres }} cadre(s), {{ pr.documents }} document(s) à télécharger. Titre de la page : « {{ m.titre }} ». Langue : {{ m.langue or "absente" }}.</p>
+
+  {% if m.clavier %}{% set cl = m.clavier %}
+  <h3>Parcours au clavier (10.7, 12.8, 12.9)</h3>
+  <p>{{ cl.arrets | length }} arrêt(s) avec la touche Tab{% if cl.limite_atteinte %} (limite atteinte, la suite n'est pas parcourue){% endif %}. Pour chaque arrêt, l'écran avec le focus, puis sans. Si rien ne change, le focus ne se voit probablement pas.</p>
+  {% if cl.piege_probable %}<div class="message message--alerte"><p>Le focus reste bloqué sur <code>{{ cl.piege_probable }}</code> : piège au clavier possible (12.9).</p></div>{% endif %}
+  <ol class="arrets">
+    {% for a in cl.arrets %}
+    <li class="arret">
+      <p class="arret__titre">Arrêt {{ a.ordre }} : {{ a.nom or a.balise }}</p>
+      <p>{% if a.focus_visible_probable is sameas true %}{{ pastille("Focus visible probablement", "succes") }}{% elif a.focus_visible_probable is sameas false %}{{ pastille("Aucun changement à l'écran", "erreur") }}{% else %}{{ pastille("Non mesuré", "neutre") }}{% endif %} <code>{{ a.selecteur }}</code></p>
+      {% if a.capture_focus %}
+      <div class="arret__captures">
+        <figure><img src="{{ base_fichiers }}{{ a.capture_focus }}" alt="Arrêt {{ a.ordre }}, avec le focus" loading="lazy"><figcaption>Avec le focus</figcaption></figure>
+        <figure><img src="{{ base_fichiers }}{{ a.capture_sans_focus }}" alt="Arrêt {{ a.ordre }}, sans le focus" loading="lazy"><figcaption>Sans le focus</figcaption></figure>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if m.captures %}{% set cp = m.captures %}
+  <h3>Captures</h3>
+  <ul class="captures">
+    {% for cle, libelle, alerte in [("zoom_200", "Zoom 200 % (10.4)", m.defilement_horizontal_zoom_200), ("largeur_320", "320 px de large (10.11)", m.defilement_horizontal_320), ("espacements", "Espacements du texte augmentés (10.12)", false), ("sans_css", "Page sans CSS (10.1 à 10.3)", false)] %}
+    {% if cp[cle] %}
+    <li>
+      <figure>
+        <a href="{{ base_fichiers }}{{ cp[cle] }}"><img src="{{ base_fichiers }}{{ cp[cle] }}" alt="Capture : {{ libelle }}, ouvrir en grand" loading="lazy"></a>
+        <figcaption>{{ libelle }}{% if alerte %} : {{ pastille("défilement horizontal", "alerte") }}{% endif %}</figcaption>
+      </figure>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if m.images %}
+  <h3 id="titre-images">Images et alternatives (1.2, 1.3, 1.6, 1.8)</h3>
+  <div class="tableau-defilant" role="region" aria-labelledby="titre-images" tabindex="0">
+  <table class="tableau">
+    <caption class="visuellement-cache">Images de la page et leur alternative textuelle</caption>
+    <thead><tr><th scope="col">Image</th><th scope="col">Alternative</th><th scope="col">Décorative</th></tr></thead>
+    <tbody>
+    {% for i in m.images %}
+      <tr>
+        <td>{% if i.src.startswith("data:image") or i.src.startswith("http") %}<img class="vignette" src="{{ i.src }}" alt="" loading="lazy">{% endif %}<code>{{ i.selecteur }}</code></td>
+        <td>{% if i.alt is none and not i.nom_aria %}{{ pastille("absente", "erreur") }}{% elif i.alt == "" %}vide (alt=""){% else %}« {{ i.alt if i.alt is not none else i.nom_aria }} »{% endif %}</td>
+        <td>{{ "oui" if i.decorative else "non" }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  {% if m.liens %}
+  <h3 id="titre-liens">Liens et contexte (6.1)</h3>
+  <div class="tableau-defilant" role="region" aria-labelledby="titre-liens" tabindex="0">
+  <table class="tableau">
+    <caption class="visuellement-cache">Liens de la page, avec leur intitulé et la phrase qui les entoure</caption>
+    <thead><tr><th scope="col">Intitulé</th><th scope="col">Contexte</th><th scope="col">Destination</th><th scope="col">Nouvelle fenêtre</th></tr></thead>
+    <tbody>
+    {% for l in m.liens %}
+      <tr><td>{{ l.intitule or "(vide)" }}</td><td>{{ l.contexte }}</td><td><code>{{ l.href }}</code></td><td>{{ "oui" if l.nouvelle_fenetre else "non" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+
+  {% if m.champs %}
+  <h3 id="titre-champs">Champs et étiquettes (11.x)</h3>
+  <div class="tableau-defilant" role="region" aria-labelledby="titre-champs" tabindex="0">
+  <table class="tableau">
+    <caption class="visuellement-cache">Champs de formulaire, leur étiquette et d'où elle vient</caption>
+    <thead><tr><th scope="col">Champ</th><th scope="col">Type</th><th scope="col">Étiquette</th><th scope="col">Vient de</th><th scope="col">Obligatoire</th><th scope="col">autocomplete</th></tr></thead>
+    <tbody>
+    {% for c in m.champs %}
+      <tr><td><code>{{ c.selecteur }}</code></td><td>{{ c.type }}</td><td>{{ c.etiquette or "(aucune)" }}</td><td>{{ c.source_etiquette or "—" }}</td><td>{{ "oui" if c.obligatoire else "non" }}</td><td>{{ c.autocomplete or "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="section" id="limites" aria-labelledby="titre-limites" tabindex="-1">
+  <h2 id="titre-limites">Limites</h2>
+  <ul>{% for l in r.limites %}<li>{{ l }}</li>{% endfor %}</ul>
+  {% if r.ressources %}
+  <h3>Ressources officielles</h3>
+  <ul>{% for x in r.ressources %}<li><a href="{{ x.url }}">{{ x.titre }}</a></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pastille %}
+{% macro confirmation(b) -%}
+<div class="message message--succes" id="confirmation" tabindex="-1" data-focus>
+  <p>Grille enregistrée : {{ b.evalues }} critère(s) évalué(s) sur {{ b.criteres_total }}.</p>
+</div>
+{%- endmacro %}
+{% set cp = bilan.compte %}
+{% block contenu %}
+<h1>Grille d'évaluation RGAA</h1>
+<p class="url">{{ r.page.url_finale or etat.url }}</p>
+<p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }}{% if bilan.evalues %} · Grille modifiée le {{ reponses_modifiees_le | date_locale }}{% endif %}</p>
+<div class="actions">
+  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}">Retour au rapport</a>
+  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport et la grille (JSON)</a>
+</div>
+
+{% if enregistre and not ouvert %}{{ confirmation(bilan) }}{% endif %}
+
+<section class="section" aria-labelledby="titre-bilan">
+  <h2 id="titre-bilan">Bilan</h2>
+  <ul class="cartes">
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.taux_conformite | taux }}</p>
+      <p class="carte__libelle">taux de conformité{% if bilan.provisoire %} provisoire{% endif %}</p>
+      <p class="carte__detail">{% if bilan.taux_conformite is none %}Aucun critère conforme ou non conforme pour l'instant{% else %}{{ cp.conforme }} conforme(s) sur {{ cp.conforme + cp.non_conforme }} applicable(s){% endif %}</p>
+    </li>
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.evalues }} / {{ bilan.criteres_total }}</p>
+      <p class="carte__libelle">critères évalués</p>
+      <p class="carte__detail">Conformes : {{ cp.conforme }} · Non conformes : {{ cp.non_conforme }} · Non applicables : {{ cp.non_applicable }}</p>
+    </li>
+  </ul>
+  <p class="note">Taux = critères conformes ÷ (conformes + non conformes), la règle du RGAA. Il reste provisoire tant que les {{ bilan.criteres_total }} critères ne sont pas évalués. Il porte sur cette page seule : une déclaration d'accessibilité demande l'audit d'un échantillon de pages.</p>
+</section>
+
+<section class="section" aria-labelledby="titre-criteres">
+  <h2 id="titre-criteres">Critères par thématique</h2>
+  <p>Pour chaque critère, choisissez une réponse et ajoutez une note si besoin. La méthode et la matière de chaque critère sont dans le rapport.</p>
+  {% if a_cocher %}
+  <div class="message message--info">
+    <p>{{ a_cocher | length }} suggestion(s) cochée(s), pas encore enregistrée(s). Relisez-les dans chaque thématique, puis enregistrez.</p>
+  </div>
+  {% elif sugg_restantes %}
+  <div class="message message--info">
+    <p>L'outil propose une réponse pour {{ sugg_restantes }} critère(s) pas encore évalué(s) : « non conforme » quand axe-core a trouvé une erreur, « non applicable » quand la page ne contient pas l'élément concerné. Il ne propose jamais « conforme ».</p>
+    <p><a href="/scans/{{ etat.id }}/grille?suggestions=1">Cocher les {{ sugg_restantes }} suggestion(s)</a>. Rien n'est enregistré avant que vous cliquiez sur « Enregistrer la grille ».</p>
+  </div>
+  {% endif %}
+
+  <form method="post" action="/scans/{{ etat.id }}/grille" data-grille{% if a_cocher %} data-modifie{% endif %}>
+    {% for theme, crits in couverture.items() %}
+    {% set i = loop.index %}
+    {% set ns = namespace(evalues=0, nc=0, sugg=0) %}
+    {% for c in crits %}
+      {% set st = (reponses.get(c.numero) or {}).get("statut") %}
+      {% if st in STATUTS_GRILLE %}{% set ns.evalues = ns.evalues + 1 %}{% endif %}
+      {% if st == "non_conforme" %}{% set ns.nc = ns.nc + 1 %}{% endif %}
+      {% if a_cocher.get(c.numero) %}{% set ns.sugg = ns.sugg + 1 %}{% endif %}
+    {% endfor %}
+    <details class="depliant theme" id="theme-{{ i }}"{% if ouvert == i or ns.sugg %} open{% endif %}>
+      <summary><span class="theme__nom">{{ theme }}</span> : {{ ns.evalues }} évalué(s) sur {{ crits | length }}{% if ns.nc %}, {{ ns.nc }} non conforme(s){% endif %}{% if ns.sugg %}, {{ ns.sugg }} suggestion(s) cochée(s){% endif %}</summary>
+      {% if enregistre and ouvert == i %}{{ confirmation(bilan) }}{% endif %}
+      {% for c in crits %}
+      {% set rep = reponses.get(c.numero) or {} %}
+      {% set choisi = (rep.statut if rep.statut in STATUTS_GRILLE else none) or a_cocher.get(c.numero) or "non_evalue" %}
+      {% set s = sugg.get(c.numero) %}
+      {% set cle = c.numero | replace(".", "-") %}
+      <fieldset class="verdict" id="grille-{{ c.numero }}">
+        <legend class="verdict__intitule">Critère {{ c.numero }} : {{ c.intitule }}</legend>
+        <p class="critere__statut">Analyse automatique : {{ pastille(c.resultat_fr, TON_RESULTAT[c.resultat]) }}{% if c.constats %} <span class="critere__methode">{{ c.constats | join(", ") }}</span>{% endif %}</p>
+        {% for ind in (c.aide or {}).indices or [] %}<p class="critere__indice">Indice : {{ ind }}</p>{% endfor %}
+        {% if s %}<p class="verdict__suggestion">Suggestion de l'outil : <strong>{{ STATUTS_GRILLE[s.statut] | lower }}</strong> ({{ s.raison }}).{% if a_cocher.get(c.numero) %} Cochée, pas encore enregistrée.{% endif %}</p>{% endif %}
+        <div class="choix">
+          {% for v, lib in [("conforme", "Conforme"), ("non_conforme", "Non conforme"), ("non_applicable", "Non applicable"), ("non_evalue", "Non évalué")] %}
+          <label class="choix__option choix__option--{{ v }}"><input type="radio" name="statut-{{ c.numero }}" value="{{ v }}"{% if choisi == v %} checked{% endif %}> {{ lib }}</label>
+          {% endfor %}
+        </div>
+        <div class="champ verdict__note">
+          <label class="champ__etiquette" for="note-{{ cle }}">Note<span class="visuellement-cache"> sur le critère {{ c.numero }}</span> <span class="champ__obligatoire">(facultative)</span></label>
+          <textarea class="champ__saisie" id="note-{{ cle }}" name="note-{{ c.numero }}" rows="2" maxlength="{{ NOTE_MAX }}">{{ rep.note or "" }}</textarea>
+        </div>
+        <p class="verdict__liens"><a href="/scans/{{ etat.id }}#critere-{{ c.numero }}">Méthode et matière dans le rapport<span class="visuellement-cache"> pour le critère {{ c.numero }}</span></a> · <a href="{{ c.lien }}">Fiche du critère {{ c.numero }} sur le site du RGAA</a></p>
+      </fieldset>
+      {% endfor %}
+      <p class="verdict__enregistrer"><button class="bouton bouton--primaire" type="submit" name="retour" value="{{ i }}">Enregistrer la grille</button></p>
+    </details>
+    {% endfor %}
+    <p class="actions"><button class="bouton bouton--primaire" type="submit">Enregistrer la grille</button></p>
+  </form>
+</section>
+{% endblock %}

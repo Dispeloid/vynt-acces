@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Page de test : vérifications manuelles</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 16px; margin: 24px; color: #000; background: #fff; }
+  a { color: #0b4f9c; }
+  a:focus { outline: 3px solid #0b4f9c; outline-offset: 2px; }
+  .sans-focus:focus { outline: none; }          /* focus invisible : indice pour 10.7 */
+  .large { width: 600px; background: #eef; }    /* déborde à 320 px : indice pour 10.11 */
+</style></head>
+<body>
+<header><a href="#contenu">Aller au contenu</a></header>
+<main id="contenu">
+  <h1>Vérifications manuelles</h1>
+  <p>Notre <span lang="en">design system</span> en images.</p>
+  <img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=" alt="image du produit.jpg" width="120" height="80">
+  <img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=" alt="" width="40" height="40">
+  <p>Nos tarifs changent en janvier. <a href="/tarifs">En savoir plus</a></p>
+  <p><a href="/guide.pdf" target="_blank">Guide d'utilisation (PDF, 2 Mo)</a></p>
+  <table>
+    <caption>Tarifs</caption>
+    <tr><th scope="col">Offre</th><th scope="col">Prix</th></tr>
+    <tr><td>Base</td><td>10 €</td></tr>
+  </table>
+  <div class="large">Bloc de 600 px de large.</div>
+  <form aria-label="Inscription">
+    <input type="text" placeholder="Votre nom">
+    <label for="courriel">Courriel</label> <input type="email" id="courriel">
+    <button type="submit" class="sans-focus">Envoyer</button>
+  </form>
+</main>
+</body></html>

@@ -1,0 +1,30 @@
+{
+  "_note": "Spécification de test des composants VYNT UI. Chaque état déclare la paire texte / fond et le type de contraste exigé. La dernière entrée est une variante testée volontairement non conforme.",
+  "composants": [
+    {"nom": "Bouton primaire", "etats": [
+      {"etat": "repos", "texte": "button-primary-text", "fond": "button-primary-bg", "type": "texte"},
+      {"etat": "survol", "texte": "button-primary-text", "fond": "button-primary-bg-hover", "type": "texte"},
+      {"etat": "appui", "texte": "button-primary-text", "fond": "button-primary-bg-pressed", "type": "texte"}
+    ]},
+    {"nom": "Bouton secondaire", "etats": [
+      {"etat": "repos", "texte": "button-secondary-text", "fond": "button-secondary-bg", "type": "texte"}
+    ]},
+    {"nom": "Lien", "etats": [
+      {"etat": "repos", "texte": "link-default", "fond": "bg-primary", "type": "texte"},
+      {"etat": "survol", "texte": "link-hover", "fond": "bg-primary", "type": "texte"}
+    ]},
+    {"nom": "Texte secondaire (légende)", "etats": [
+      {"etat": "repos", "texte": "text-secondary", "fond": "bg-primary", "type": "texte"}
+    ]},
+    {"nom": "Anneau de focus", "etats": [
+      {"etat": "focus", "texte": "border-focus", "fond": "bg-primary", "type": "interface"}
+    ]},
+    {"nom": "Champ de saisie", "etats": [
+      {"etat": "bordure au repos", "texte": "border-default", "fond": "bg-secondary", "type": "interface"},
+      {"etat": "erreur", "texte": "status-error-border", "fond": "bg-secondary", "type": "interface"}
+    ]},
+    {"nom": "Variante testée : lien en accent", "etats": [
+      {"etat": "survol", "texte": "accent", "fond": "bg-primary", "type": "texte"}
+    ]}
+  ]
+}

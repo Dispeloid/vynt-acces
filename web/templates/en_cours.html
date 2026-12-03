@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block contenu %}
+{% if etat.statut == "echec" %}
+<h1>L'analyse a échoué</h1>
+<p>Page : <span class="url">{{ etat.url }}</span></p>
+<div class="message message--erreur">
+  <p>{{ etat.erreur or "Le scan a échoué." }}</p>
+</div>
+<form method="post" action="/scans" class="actions">
+  <input type="hidden" name="url" value="{{ etat.url }}">
+  <button class="bouton bouton--primaire" type="submit">Relancer l'analyse</button>
+  <a class="bouton bouton--secondaire" href="/">Analyser une autre page</a>
+</form>
+{% else %}
+<h1>Analyse en cours</h1>
+<p>Page : <span class="url">{{ etat.url }}</span></p>
+{% if etat.adresse_privee %}
+<div class="message message--info"><p>Cette adresse est sur un réseau local. C'est possible tant que l'outil reste en usage local.</p></div>
+{% endif %}
+<div class="message message--info" data-suivi="/scans/{{ etat.id }}/etat">
+  <p role="status" id="statut-scan">{% if etat.statut == "en_attente" %}Analyse en attente : une autre analyse est en cours.{% else %}Analyse en cours : la page est chargée dans un navigateur, puis testée. Cela prend de 10 à 30 secondes.{% endif %}</p>
+</div>
+<p>Le rapport s'affichera tout seul sur cette page. Sinon : <a href="/scans/{{ etat.id }}">actualiser la page</a>.</p>
+{% endif %}
+{% endblock %}

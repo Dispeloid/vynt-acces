@@ -1,0 +1,11 @@
+{% macro pastille(texte, ton="neutre") -%}
+<span class="pastille pastille--{{ ton }}">{{ texte }}</span>
+{%- endmacro %}
+
+{% macro priorite(p) -%}
+{{ pastille(p ~ " · " ~ PRIORITES[p], {"P1": "erreur", "P2": "alerte", "P3": "info"}[p]) }}
+{%- endmacro %}
+
+{% macro statut_scan(s) -%}
+{{ pastille(STATUT_SCAN[s], {"termine": "succes", "echec": "erreur", "en_cours": "info", "en_attente": "neutre"}[s]) }}
+{%- endmacro %}

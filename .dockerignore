@@ -1,0 +1,12 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.venv
+venv
+donnees
+tests/out-*
+compose.yaml
+Dockerfile
+.dockerignore
+.env

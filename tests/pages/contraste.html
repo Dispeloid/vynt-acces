@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Page de test : contrastes AA / AAA</title>
+<style>
+  body { background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 16px; margin: 24px; }
+  .gris-aa-seul { color: #767676; }            /* 4,54:1 : AA oui, AAA non */
+  .gris-echec { color: #999999; }               /* 2,85:1 : AA non, AAA non */
+  .grand-titre { color: #949494; font-size: 32px; font-weight: normal; } /* 3,03:1, grand texte : AA oui, AAA non */
+  .gras-moyen { color: #949494; font-size: 19px; font-weight: bold; }    /* 3,03:1, 14 pt gras = grand texte */
+  .sur-image { color: #ffffff; background-image: linear-gradient(90deg, #000000, #ffffff); padding: 8px; } /* fond non déterminable */
+</style></head>
+<body>
+<header><p>En-tête de test</p></header>
+<main>
+  <h1 class="grand-titre">Titre en gris moyen</h1>
+  <p id="noir">Texte noir sur blanc, conforme AA et AAA.</p>
+  <p id="aa-seul" class="gris-aa-seul">Texte gris conforme AA mais pas AAA.</p>
+  <p id="echec" class="gris-echec">Texte gris clair en échec AA.</p>
+  <p id="gras" class="gras-moyen">Texte gras de 19 px, compté comme grand texte.</p>
+  <p id="image" class="sur-image">Texte sur un dégradé.</p>
+</main>
+</body></html>

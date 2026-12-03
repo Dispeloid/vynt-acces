@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import statut_scan %}
+{% block contenu %}
+<h1>Historique des analyses</h1>
+{% if liste %}
+<div class="tableau-defilant" role="region" aria-label="Historique des analyses" tabindex="0">
+<table class="tableau">
+  <caption class="visuellement-cache">Analyses, de la plus récente à la plus ancienne</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Page</th><th scope="col">Statut</th><th scope="col">Constats</th><th scope="col">Dont P1</th><th scope="col">Taux RGAA</th></tr></thead>
+  <tbody>
+  {% for e in liste %}
+    <tr>
+      <td>{{ e.cree_le | date_locale }}</td>
+      <td><a href="/scans/{{ e.id }}">{{ e.titre or e.url }}</a><br><span class="url">{{ e.url }}</span></td>
+      <td>{{ statut_scan(e.statut) }}</td>
+      <td>{{ e.constats if e.constats is defined else "—" }}</td>
+      <td>{{ e.p1 if e.p1 is defined else "—" }}</td>
+      <td>{% if e.bilan %}<a href="/scans/{{ e.id }}/grille">{{ e.bilan.taux_conformite | taux }}<span class="visuellement-cache"> : grille d'évaluation de {{ e.titre or e.url }}</span></a>{% if e.bilan.provisoire %}<br><span class="liste-scans__meta">provisoire, {{ e.bilan.evalues }} critère(s) sur {{ e.bilan.criteres_total }}</span>{% endif %}{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p>Aucune analyse pour l'instant. <a href="/">Analyser une page</a>.</p>
+{% endif %}
+{% endblock %}

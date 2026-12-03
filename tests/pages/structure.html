@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Page de test : structure</title>
+<style>
+  body { background: #ffffff; color: #000000; font-family: Arial, sans-serif; font-size: 16px; margin: 24px; }
+  .pale { color: #999999; }   /* 2,84:1 : échec AA */
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cache { display: none; }
+</style></head>
+<body>
+<header>
+  <a href="/">Accueil</a>
+  <nav aria-label="Principale">
+    <ul><li><a href="#a"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="16" height="16"></a></li></ul>
+  </nav>
+</header>
+<main>
+  <h1>Titre principal</h1>
+  <p>Introduction.</p>
+  <h2>Section A</h2>
+  <p id="pale-a" class="pale">Texte pâle de la section A.</p>
+  <h4>Sous-section qui saute un niveau</h4>
+  <p>Texte de la sous-section.</p>
+  <h2 class="cache">Titre caché, ignoré</h2>
+  <h2 class="sr-only">Titre réservé aux lecteurs d'écran</h2>
+  <section aria-label="Témoignages">
+    <h2>Témoignages</h2>
+    <p id="pale-b" class="pale">Texte pâle dans les témoignages.</p>
+  </section>
+  <form aria-label="Contact">
+    <input type="text" id="nom">
+  </form>
+</main>
+<footer><p>Pied de page</p><a href="/aide" aria-hidden="true">Aide</a></footer>
+<div><p id="hors">Texte hors de tout repère.</p></div>
+</body></html>

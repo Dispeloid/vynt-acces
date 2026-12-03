@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ titre_page }} · VYNT Acces</title>
+  <link rel="stylesheet" href="/static/vynt-ui/tokens.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+  <header class="entete">
+    <div class="conteneur entete__ligne">
+      <a class="marque" href="/"><span class="marque__disque" aria-hidden="true"></span>VYNT Acces</a>
+      <nav aria-label="Navigation principale">
+        <ul class="menu">
+          <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Nouvelle analyse</a></li>
+          <li><a href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>Historique</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="contenu" class="conteneur" tabindex="-1">
+    {% block contenu %}{% endblock %}
+  </main>
+  <footer class="pied">
+    <div class="conteneur">
+      <p>VYNT Acces aide à repérer et corriger des défauts d'accessibilité. Il ne certifie ni la conformité RGAA, ni WCAG, ni EN 301 549.</p>
+    </div>
+  </footer>
+</body>
+</html>

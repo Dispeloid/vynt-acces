@@ -1,0 +1,209 @@
+{
+ "noeuds": [
+  {
+   "id": "racine",
+   "type": "racine",
+   "parent": null,
+   "texte": "Page de test : structure"
+  },
+  {
+   "id": "n1",
+   "type": "repere",
+   "role": "banner",
+   "balise": "header",
+   "nom": "",
+   "parent": "racine"
+  },
+  {
+   "id": "n2",
+   "type": "repere",
+   "role": "navigation",
+   "balise": "nav",
+   "nom": "Principale",
+   "parent": "n1"
+  },
+  {
+   "id": "n3",
+   "type": "repere",
+   "role": "main",
+   "balise": "main",
+   "nom": "",
+   "parent": "racine"
+  },
+  {
+   "id": "n4",
+   "type": "titre",
+   "niveau": 1,
+   "texte": "Titre principal",
+   "parent": "n3",
+   "saut_de_niveau": false,
+   "premier_titre_pas_h1": false
+  },
+  {
+   "id": "n5",
+   "type": "titre",
+   "niveau": 2,
+   "texte": "Section A",
+   "parent": "n4",
+   "saut_de_niveau": false,
+   "premier_titre_pas_h1": false
+  },
+  {
+   "id": "n6",
+   "type": "titre",
+   "niveau": 4,
+   "texte": "Sous-section qui saute un niveau",
+   "parent": "n5",
+   "saut_de_niveau": true,
+   "premier_titre_pas_h1": false
+  },
+  {
+   "id": "n7",
+   "type": "titre",
+   "niveau": 2,
+   "texte": "Titre réservé aux lecteurs d'écran",
+   "parent": "n4",
+   "saut_de_niveau": false,
+   "premier_titre_pas_h1": false
+  },
+  {
+   "id": "n8",
+   "type": "repere",
+   "role": "region",
+   "balise": "section",
+   "nom": "Témoignages",
+   "parent": "n3"
+  },
+  {
+   "id": "n9",
+   "type": "titre",
+   "niveau": 2,
+   "texte": "Témoignages",
+   "parent": "n8",
+   "saut_de_niveau": false,
+   "premier_titre_pas_h1": false
+  },
+  {
+   "id": "n10",
+   "type": "repere",
+   "role": "form",
+   "balise": "form",
+   "nom": "Contact",
+   "parent": "n3"
+  },
+  {
+   "id": "n11",
+   "type": "repere",
+   "role": "contentinfo",
+   "balise": "footer",
+   "nom": "",
+   "parent": "racine"
+  }
+ ],
+ "rattachements": {
+  "a[href$=\"aide\"]": "n11",
+  "#pale-a": "n5",
+  "#pale-b": "n9",
+  "h4": "n6",
+  "img": "n2",
+  "#nom": "n10",
+  "a[href=\"#a\"]": "n2",
+  "div": "racine",
+  "a[href=\"/\"]": "n1",
+  "h1": "n4",
+  "main > p:nth-child(2)": "n4",
+  "h2:nth-child(3)": "n5",
+  "p:nth-child(6)": "n6",
+  "section > h2": "n9",
+  "footer > p": "n11",
+  "#hors": "racine"
+ },
+ "vocalisation": {
+  "a[href$=\"aide\"]": {
+   "ignore": true,
+   "raisons_ignore": [
+    "ariaHiddenElement"
+   ],
+   "role": "none",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": "Aide"
+  },
+  "#pale-a": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "paragraph",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": "Texte pâle de la section A."
+  },
+  "#pale-b": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "paragraph",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": "Texte pâle dans les témoignages."
+  },
+  "h4": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "heading",
+   "nom": "Sous-section qui saute un niveau",
+   "source_du_nom": "contents",
+   "description": "",
+   "proprietes": {
+    "level": 4
+   },
+   "contenu": ""
+  },
+  "img": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "image",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": ""
+  },
+  "#nom": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "textbox",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": ""
+  },
+  "a[href=\"#a\"]": {
+   "ignore": false,
+   "raisons_ignore": [],
+   "role": "link",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": ""
+  },
+  "div": {
+   "ignore": true,
+   "raisons_ignore": [
+    "uninteresting"
+   ],
+   "role": "none",
+   "nom": "",
+   "source_du_nom": null,
+   "description": "",
+   "proprietes": {},
+   "contenu": "Texte hors de tout repère."
+  }
+ }
+}

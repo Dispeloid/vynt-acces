@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rapport VYNT Acces",
+  "description": "Format commun aux audits de page (audit_pages.py) et de design system (ds_audit.py).",
+  "type": "object",
+  "required": ["schema_version", "type_audit", "genere_le", "synthese", "constats", "verifications_manuelles", "limites"],
+  "properties": {
+    "schema_version": {"const": "2.0.0"},
+    "type_audit": {"enum": ["automatise_page", "design_system"]},
+    "genere_le": {"type": "string"},
+    "synthese": {
+      "type": "object",
+      "required": ["constats", "par_priorite"],
+      "properties": {
+        "constats": {"type": "integer", "minimum": 0},
+        "par_priorite": {"type": "object", "required": ["P1", "P2", "P3"]}
+      }
+    },
+    "constats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "critere_rgaa", "theme", "titre", "severite", "priorite", "effort", "impact_utilisateur", "recommandation", "confiance", "statut"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^(A11Y|DS)-[0-9]{3}$"},
+          "priorite": {"enum": ["P1", "P2", "P3"]},
+          "severite": {"enum": ["critique", "élevée", "moyenne", "faible", "à vérifier"]},
+          "effort": {"enum": ["S", "M", "L", "à estimer"]},
+          "confiance": {"enum": ["élevée", "moyenne", "faible"]},
+          "statut": {"enum": ["à corriger", "en cours", "corrigé", "accepté"]},
+          "elements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "noeud": {"type": ["string", "null"]},
+                "vocalisation": {
+                  "description": "Rôle et nom accessible calculés par Chromium. Approximation d'un lecteur d'écran.",
+                  "type": "object",
+                  "required": ["ignore", "role", "nom", "annonce"],
+                  "properties": {"annonce": {"type": "string"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "couverture_rgaa": {
+      "description": "Audit de page : les 106 critères RGAA 4.1.2, ce que l'outil sait tester (methode) et ce qu'il a trouvé (resultat). Jamais « conforme ».",
+      "type": "array",
+      "minItems": 106,
+      "maxItems": 106,
+      "items": {
+        "type": "object",
+        "required": ["numero", "thematique", "intitule", "lien", "methode", "resultat", "verification_manuelle", "regles_axe", "constats"],
+        "properties": {
+          "numero": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+          "thematique": {"type": "string"},
+          "intitule": {"type": "string", "minLength": 1},
+          "lien": {"type": "string"},
+          "methode": {"enum": ["automatique", "en_partie", "manuelle"]},
+          "resultat": {"enum": ["erreur", "a_verifier", "aucune_erreur", "non_applicable", "indice", "sans_objet_probable", "manuel"]},
+          "aide": {
+            "type": "object",
+            "required": ["consigne", "matiere"],
+            "properties": {
+              "consigne": {"type": "string", "minLength": 1},
+              "matiere": {"type": "array", "items": {"type": "string"}},
+              "indices": {"type": "array", "items": {"type": "string"}},
+              "raison_sans_objet": {"type": "string"},
+              "portee": {"enum": ["site"]}
+            }
+          },
+          "verification_manuelle": {"type": "boolean"},
+          "regles_axe": {"type": "array", "items": {"type": "string"}},
+          "constats": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "aide_manuelle": {
+      "description": "Audit de page : matière rassemblée pour les vérifications à la main (scripts/manuel.js) et captures (parcours au clavier, zoom 200 %, 320 px, espacements, sans CSS). L'outil ne juge pas ces éléments.",
+      "type": "object",
+      "required": ["presence"],
+      "properties": {
+        "presence": {"type": "object"},
+        "clavier": {
+          "type": "object",
+          "required": ["arrets", "sans_changement_visible", "retours_en_arriere"],
+          "properties": {"arrets": {"type": "array"}, "piege_probable": {"type": ["string", "null"]}}
+        },
+        "captures": {"type": "object"}
+      }
+    },
+    "evaluation": {
+      "description": "Application web : grille d'évaluation remplie par une personne (conforme, non conforme, non applicable, avec note). Absente tant que rien n'est évalué. Taux = conformes ÷ (conformes + non conformes), règle du RGAA, sur cette page seule.",
+      "type": "object",
+      "required": ["modifie_le", "criteres_total", "evalues", "compte", "taux_conformite", "provisoire", "regle_taux", "criteres"],
+      "properties": {
+        "modifie_le": {"type": "string"},
+        "criteres_total": {"type": "integer", "minimum": 1},
+        "evalues": {"type": "integer", "minimum": 0},
+        "compte": {"type": "object", "required": ["conforme", "non_conforme", "non_applicable", "non_evalue"]},
+        "taux_conformite": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+        "provisoire": {"type": "boolean"},
+        "regle_taux": {"type": "string"},
+        "criteres": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["numero", "statut", "note", "suggestion"],
+            "properties": {
+              "numero": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+              "statut": {"enum": ["conforme", "non_conforme", "non_applicable", "non_evalue"]},
+              "note": {"type": "string"},
+              "suggestion": {"enum": ["non_conforme", "non_applicable", null]}
+            }
+          }
+        }
+      }
+    },
+    "contrastes": {
+      "description": "Audit de page : chaque texte testé par axe, avec son statut AA (RGAA 3.2) et AAA (WCAG 1.4.6, hors RGAA).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cible", "ratio", "taille", "graisse", "grand_texte", "seuil_aa", "seuil_aaa", "statut_aa", "statut_aaa"],
+        "properties": {
+          "ratio": {"type": ["number", "null"]},
+          "grand_texte": {"type": ["boolean", "null"]},
+          "statut_aa": {"enum": ["ok", "echec", "a_verifier", "non_teste"]},
+          "statut_aaa": {"enum": ["ok", "echec", "a_verifier", "non_teste"]}
+        }
+      }
+    },
+    "structure": {
+      "description": "Audit de page : arborescence des titres et des repères, avec les constats et contrastes rattachés à chaque nœud.",
+      "type": "object",
+      "required": ["noeuds", "resume"],
+      "properties": {
+        "noeuds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "type", "parent", "constats", "contrastes"],
+            "properties": {
+              "type": {"enum": ["racine", "repere", "titre"]},
+              "niveau": {"type": "integer", "minimum": 1},
+              "parent": {"type": ["string", "null"]},
+              "constats": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "resume": {"type": "object", "required": ["titres", "h1", "reperes", "sauts_de_niveau", "elements_non_rattaches"]}
+      }
+    },
+    "exclus": {
+      "description": "États déclarés décoratifs dans la spécification (audit du design system). Non comptés comme constats, toujours affichés.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["composant", "etat", "texte", "fond", "critere_rgaa", "seuil", "ratio", "justification", "statut"],
+        "properties": {
+          "ratio": {"type": ["number", "null"]},
+          "atteint_seuil": {"type": ["boolean", "null"]},
+          "justification": {"type": "string", "minLength": 1},
+          "statut": {"const": "exclu"}
+        }
+      }
+    },
+    "verifications_manuelles": {"type": "array", "items": {"type": "string"}},
+    "limites": {"type": "array", "items": {"type": "string"}}
+  }
+}

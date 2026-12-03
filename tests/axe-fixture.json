@@ -1,0 +1,145 @@
+{
+  "url": "https://example.com/",
+  "titre": "Example Domain",
+  "testEngine": {
+    "version": "4.10.3"
+  },
+  "violations": [
+    {
+      "id": "landmark-one-main",
+      "help": "Document should have one main landmark",
+      "impact": "moderate",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/landmark-one-main?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            "html"
+          ],
+          "html": "<html lang=\"en\">",
+          "failureSummary": "Fix all of the following:\n  Document does not have a main landmark"
+        }
+      ]
+    },
+    {
+      "id": "page-has-heading-one",
+      "help": "Page should contain a level-one heading",
+      "impact": "moderate",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/page-has-heading-one?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            "html"
+          ],
+          "html": "<html lang=\"en\">",
+          "failureSummary": "Fix all of the following:\n  Page must have a level-one heading"
+        }
+      ]
+    },
+    {
+      "id": "region",
+      "help": "All page content should be contained by landmarks",
+      "impact": "moderate",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/region?application=axeAPI",
+      "nodes": [
+        {
+          "target": [
+            "p[lang=\"fr\"]"
+          ],
+          "html": "<p lang=\"fr\">L’usage de ce domaine est réservé à des exemples de documentation, sans autorisation préalable.  Il ne s’agit pas d’un service ; son utilisation à des fins de test ou de surveillance est à éviter.</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "p[lang=\"en\"]"
+          ],
+          "html": "<p lang=\"en\">This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "p[lang=\"ar\"]"
+          ],
+          "html": "<p lang=\"ar\" dir=\"rtl\">هذا النطاق مُخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. هذه ليست خدمة، يُرجى تجنب الاعتماد عليها لأغراض الاختبار والمراقبة.</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "p[lang=\"zh\"]"
+          ],
+          "html": "<p lang=\"zh\">该域名仅用于文档示例，无需获得许可。这并非一项服务，请勿将其用于测试和监控目的。</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "p[lang=\"ru\"]"
+          ],
+          "html": "<p lang=\"ru\">Данный домен предназначен для использования в примерах документации без необходимости получения предварительного разрешения. Это не сервис; не рекомендуется его использование для тестирования и мониторинга.</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "p[lang=\"es\"]"
+          ],
+          "html": "<p lang=\"es\">Este dominio está destinado al uso en ejemplos de documentación sin necesidad de permiso. Esto no es un servicio; evitar utilizarlo para realizar pruebas o monitoreos.</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": [
+            "a"
+          ],
+          "html": "<a href=\"https://iana.org/help/example-domains\">Learn more</a>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "help": "Éléments dont le contraste ne peut pas être déterminé",
+      "nodes": [
+        {
+          "target": [
+            "p"
+          ],
+          "html": "<p>…</p>"
+        }
+      ]
+    }
+  ],
+  "passes": [
+    {
+      "id": "regle-0"
+    },
+    {
+      "id": "regle-1"
+    },
+    {
+      "id": "regle-2"
+    },
+    {
+      "id": "regle-3"
+    },
+    {
+      "id": "regle-4"
+    },
+    {
+      "id": "regle-5"
+    },
+    {
+      "id": "regle-6"
+    },
+    {
+      "id": "regle-7"
+    },
+    {
+      "id": "regle-8"
+    },
+    {
+      "id": "regle-9"
+    },
+    {
+      "id": "regle-10"
+    }
+  ]
+}

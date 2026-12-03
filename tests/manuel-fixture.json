@@ -1,0 +1,214 @@
+{
+ "titre": "Page de test : vérifications manuelles",
+ "langue": "fr",
+ "presence": {
+  "images": 2,
+  "images_porteuses": 1,
+  "images_decoratives": 1,
+  "figures": 0,
+  "cadres": 0,
+  "medias": 0,
+  "tableaux": 1,
+  "tableaux_de_donnees": 1,
+  "liens": 3,
+  "champs": 2,
+  "boutons": 1,
+  "documents": 1,
+  "nouvelles_fenetres": 1,
+  "changements_langue": 1,
+  "citations": 0,
+  "captcha": false
+ },
+ "images": [
+  {
+   "selecteur": "#contenu > img:nth-of-type(1)",
+   "type": "img",
+   "src": "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=",
+   "alt": "image du produit.jpg",
+   "nom_aria": "",
+   "title": "",
+   "decorative": false,
+   "legende": "",
+   "largeur": 120,
+   "hauteur": 80
+  },
+  {
+   "selecteur": "#contenu > img:nth-of-type(2)",
+   "type": "img",
+   "src": "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=",
+   "alt": "",
+   "nom_aria": "",
+   "title": "",
+   "decorative": true,
+   "legende": "",
+   "largeur": 40,
+   "hauteur": 40
+  }
+ ],
+ "cadres": [],
+ "medias": [],
+ "tableaux": [
+  {
+   "selecteur": "#contenu > table:nth-of-type(1)",
+   "role": "",
+   "presentation": false,
+   "legende": "Tarifs",
+   "entetes": 2,
+   "lignes": 2
+  }
+ ],
+ "liens": [
+  {
+   "selecteur": "body:nth-of-type(1) > header:nth-of-type(1) > a:nth-of-type(1)",
+   "intitule": "Aller au contenu",
+   "href": "#contenu",
+   "contexte": "Aller au contenu",
+   "nouvelle_fenetre": false,
+   "document": false
+  },
+  {
+   "selecteur": "#contenu > p:nth-of-type(2) > a:nth-of-type(1)",
+   "intitule": "En savoir plus",
+   "href": "/tarifs",
+   "contexte": "Nos tarifs changent en janvier. En savoir plus",
+   "nouvelle_fenetre": false,
+   "document": false
+  },
+  {
+   "selecteur": "#contenu > p:nth-of-type(3) > a:nth-of-type(1)",
+   "intitule": "Guide d'utilisation (PDF, 2 Mo)",
+   "href": "/guide.pdf",
+   "contexte": "Guide d'utilisation (PDF, 2 Mo)",
+   "nouvelle_fenetre": true,
+   "document": true
+  }
+ ],
+ "champs": [
+  {
+   "selecteur": "#contenu > form:nth-of-type(1) > input:nth-of-type(1)",
+   "type": "text",
+   "etiquette": "Votre nom",
+   "source_etiquette": "placeholder",
+   "obligatoire": false,
+   "autocomplete": "",
+   "indication": ""
+  },
+  {
+   "selecteur": "#courriel",
+   "type": "email",
+   "etiquette": "Courriel",
+   "source_etiquette": "label",
+   "obligatoire": false,
+   "autocomplete": "",
+   "indication": ""
+  }
+ ],
+ "langues": [
+  {
+   "selecteur": "#contenu > p:nth-of-type(1) > span:nth-of-type(1)",
+   "lang": "en",
+   "texte": "design system"
+  }
+ ],
+ "documents": [
+  {
+   "selecteur": "#contenu > p:nth-of-type(3) > a:nth-of-type(1)",
+   "intitule": "Guide d'utilisation (PDF, 2 Mo)",
+   "href": "/guide.pdf",
+   "contexte": "Guide d'utilisation (PDF, 2 Mo)",
+   "nouvelle_fenetre": true,
+   "document": true
+  }
+ ],
+ "clavier": {
+  "arrets": [
+   {
+    "selecteur": "body:nth-of-type(1) > header:nth-of-type(1) > a:nth-of-type(1)",
+    "balise": "a",
+    "nom": "Aller au contenu",
+    "y_page": 24,
+    "largeur": 116,
+    "hauteur": 17,
+    "ordre": 1,
+    "focus_visible_probable": true,
+    "capture_focus": "captures/focus-01.png",
+    "capture_sans_focus": "captures/focus-01-sans.png"
+   },
+   {
+    "selecteur": "#contenu > p:nth-of-type(2) > a:nth-of-type(1)",
+    "balise": "a",
+    "nom": "En savoir plus",
+    "y_page": 256,
+    "largeur": 101,
+    "hauteur": 17,
+    "ordre": 2,
+    "focus_visible_probable": true,
+    "capture_focus": "captures/focus-02.png",
+    "capture_sans_focus": "captures/focus-02-sans.png"
+   },
+   {
+    "selecteur": "#contenu > p:nth-of-type(3) > a:nth-of-type(1)",
+    "balise": "a",
+    "nom": "Guide d'utilisation (PDF, 2 Mo)",
+    "y_page": 290,
+    "largeur": 216,
+    "hauteur": 17,
+    "ordre": 3,
+    "focus_visible_probable": true,
+    "capture_focus": "captures/focus-03.png",
+    "capture_sans_focus": "captures/focus-03-sans.png"
+   },
+   {
+    "selecteur": "#contenu > form:nth-of-type(1) > input:nth-of-type(1)",
+    "balise": "input",
+    "nom": "Votre nom",
+    "y_page": 406,
+    "largeur": 185,
+    "hauteur": 21,
+    "ordre": 4,
+    "focus_visible_probable": true,
+    "capture_focus": "captures/focus-04.png",
+    "capture_sans_focus": "captures/focus-04-sans.png"
+   },
+   {
+    "selecteur": "#courriel",
+    "balise": "input",
+    "nom": "Courriel",
+    "y_page": 406,
+    "largeur": 185,
+    "hauteur": 21,
+    "ordre": 5,
+    "focus_visible_probable": true,
+    "capture_focus": "captures/focus-05.png",
+    "capture_sans_focus": "captures/focus-05-sans.png"
+   },
+   {
+    "selecteur": "#contenu > form:nth-of-type(1) > button:nth-of-type(1)",
+    "balise": "button",
+    "nom": "Envoyer",
+    "y_page": 406,
+    "largeur": 65,
+    "hauteur": 21,
+    "ordre": 6,
+    "focus_visible_probable": false,
+    "capture_focus": "captures/focus-06.png",
+    "capture_sans_focus": "captures/focus-06-sans.png"
+   }
+  ],
+  "limite_atteinte": false,
+  "piege_probable": null,
+  "sans_changement_visible": [
+   6
+  ],
+  "retours_en_arriere": []
+ },
+ "captures": {
+  "zoom_200": "captures/zoom-200.png",
+  "largeur_320": "captures/largeur-320.png",
+  "espacements": "captures/espacements.png",
+  "sans_css": "captures/sans-css.png",
+  "page": "capture.png"
+ },
+ "defilement_horizontal_zoom_200": false,
+ "defilement_horizontal_320": true
+}
