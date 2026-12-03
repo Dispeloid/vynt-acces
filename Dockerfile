@@ -1,10 +1,5 @@
-# VYNT Acces : image Docker pour un serveur du réseau local. Ce port ne doit jamais être publié sur Internet
-# (redirection de port, tunnel ou proxy inverse) : l'outil n'a ni compte ni mot de passe.
-#
-# Base : l'image officielle de Playwright (Microsoft). Chromium et toutes ses bibliothèques système y sont déjà,
-# à la bonne version. La version de Playwright installée par pip doit être exactement la même : un seul réglage,
-# PLAYWRIGHT, pour les deux. Pour mettre Playwright à jour, changer ce numéro (une étiquette qui existe sur
-# mcr.microsoft.com/playwright/python), puis reconstruire.
+# VYNT Acces. Sans authentification : à réserver à un réseau de confiance, ne pas exposer sur Internet.
+# PLAYWRIGHT fixe à la fois l'image de base et le paquet pip, qui doivent avoir la même version.
 ARG PLAYWRIGHT=1.65.3
 FROM mcr.microsoft.com/playwright/python:v${PLAYWRIGHT}-noble
 ARG PLAYWRIGHT
@@ -22,7 +17,7 @@ RUN pip install --no-cache-dir --root-user-action=ignore -r requirements.txt "pl
 
 COPY . .
 
-# Utilisateur sans droits d'administration (pwuser, prévu par l'image) ; les analyses vont dans le volume /donnees
+# Utilisateur non privilégié fourni par l'image ; données dans le volume /donnees
 RUN mkdir -p /donnees && chown pwuser:pwuser /donnees
 USER pwuser
 VOLUME /donnees

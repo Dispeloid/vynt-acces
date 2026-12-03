@@ -34,7 +34,7 @@ def main():
     assert "Plan d'action" in Path("tests/out-page/rapport.md").read_text(encoding="utf-8")
 
     # Contraste du texte : statuts AA (RGAA 3.2) et AAA (WCAG 1.4.6), sur un vrai résultat axe 4.10.3
-    # produit à partir de tests/pages/contraste.html (voir README)
+    # produit à partir de tests/pages/contraste.html
     run(["scripts/audit_pages.py", "--axe-json", "tests/axe-fixture-contraste.json", "--out", "tests/out-contraste"])
     rc = check("tests/out-contraste/rapport-accessibilite.json", attendu_constats=1)
     assert rc["constats"][0]["regle_axe"] == "color-contrast", "seul l'échec AA doit devenir un constat RGAA"
