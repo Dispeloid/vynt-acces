@@ -1,10 +1,4 @@
-# VYNT Acces sur un serveur du réseau local : accessible depuis le réseau local seulement.
-# Ne jamais publier ce port sur Internet (redirection de port, tunnel ou proxy inverse) : l'outil n'a ni compte
-# ni mot de passe.
-#
-#   docker compose up -d --build      construire et lancer (puis http://<adresse du serveur>:8000)
-#   git pull && docker compose up -d --build      mettre à jour
-#   docker compose logs -f            voir ce qui se passe (Ctrl+C pour sortir)
+# VYNT Acces. Sans authentification : à réserver à un réseau de confiance, ne pas exposer sur Internet.
 services:
   vynt-acces:
     build: .
@@ -12,15 +6,14 @@ services:
     container_name: vynt-acces
     restart: unless-stopped
     ports:
-      # 8000 par défaut. S'il est déjà pris : un fichier .env à côté de ce fichier, avec par exemple VYNT_PORT=8090
       - "${VYNT_PORT:-8000}:8000"
     environment:
-      VYNT_ADRESSES_PRIVEES: refuser   # le réseau local et le serveur lui-même ne peuvent pas être analysés
+      VYNT_ADRESSES_PRIVEES: refuser   # protection SSRF
       VYNT_FUSEAU: Europe/Paris
     volumes:
-      - donnees:/donnees               # historique, rapports, grilles et captures : gardés entre deux mises à jour
-    shm_size: "1gb"                    # mémoire partagée pour Chromium (64 Mo par défaut, trop peu)
-    mem_limit: 2g                      # une analyse = un Chromium ; plafond pour protéger les autres services
+      - donnees:/donnees
+    shm_size: "1gb"                    # Chromium
+    mem_limit: 2g
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
