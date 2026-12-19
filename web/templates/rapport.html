@@ -6,6 +6,7 @@
 <h1>Rapport d'accessibilité</h1>
 <p class="url">{{ r.page.url_finale or etat.url }}</p>
 <p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }} · {{ r.outil.nom }} {{ r.outil.version }}</p>
+{% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 <div class="actions">
   {% if couverture %}<a class="bouton bouton--primaire" href="/scans/{{ etat.id }}/grille">{% if bilan.evalues %}Reprendre la grille d'évaluation{% else %}Évaluer les 106 critères{% endif %}</a>{% endif %}
   <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport (JSON)</a>

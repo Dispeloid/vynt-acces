@@ -84,6 +84,7 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
   border: var(--stroke-default) solid var(--border-default); border-radius: var(--border-radius-100);
   padding: var(--spacing-100) var(--spacing-150);
 }
+.champ__saisie--zone { resize: vertical; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: var(--font-size-body-small); }
 .champ__saisie[aria-invalid="true"] { border-color: var(--status-error-border); border-width: var(--stroke-focus); }
 .champ__erreur {
   margin: 0; padding: var(--spacing-75) var(--spacing-150); border-radius: var(--border-radius-50);

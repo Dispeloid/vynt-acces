@@ -27,6 +27,11 @@
     try {
       const rep = await fetch(suivi.dataset.suivi, { headers: { Accept: "application/json" } });
       const etat = await rep.json();
+      // Audit de site : une page de plus est analysée, on recharge pour l'afficher dans le tableau et le bilan
+      if (etat.faites !== undefined && String(etat.faites) !== suivi.dataset.faites) {
+        window.location.reload();
+        return;
+      }
       if (etat.statut === "termine" || etat.statut === "echec") {
         statut.textContent = etat.statut === "termine" ? "Analyse terminée. Chargement du rapport…" : "L'analyse a échoué. Chargement du détail…";
         window.location.reload();

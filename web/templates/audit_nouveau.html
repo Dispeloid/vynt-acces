@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Auditer plusieurs pages d'un site</h1>
+<p class="intro">Le RGAA s'évalue sur un échantillon de pages, pas sur une page seule. VYNT Acces analyse chaque page de l'échantillon, puis calcule le taux de conformité du site à partir de vos grilles.</p>
+
+{% if erreur %}
+<div class="message message--erreur" id="resume-erreurs" tabindex="-1" data-focus>
+  <h2 class="message__titre">L'audit n'a pas pu démarrer</h2>
+  <p><a href="#adresses">{{ erreur }}</a></p>
+</div>
+{% endif %}
+
+<form class="formulaire" method="post" action="/audits" novalidate>
+  <div class="champ">
+    <label class="champ__etiquette" for="adresses">Adresses des pages <span class="champ__obligatoire">(obligatoire)</span></label>
+    <p class="champ__aide" id="adresses-aide">Une adresse par ligne, de {{ PAGES_MIN }} à {{ PAGES_MAX }} pages du même site. Comptez de 10 à 30 secondes par page.</p>
+    {% if erreur %}<p class="champ__erreur" id="adresses-erreur"><span class="visuellement-cache">Erreur : </span>{{ erreur }}</p>{% endif %}
+    <textarea class="champ__saisie champ__saisie--zone" id="adresses" name="adresses" rows="8" spellcheck="false"
+              aria-required="true" aria-describedby="adresses-aide{% if erreur %} adresses-erreur{% endif %}"
+              {% if erreur %}aria-invalid="true"{% endif %}>{{ saisie or '' }}</textarea>
+  </div>
+  <div class="champ">
+    <label class="champ__etiquette" for="nom">Nom de l'audit <span class="champ__obligatoire">(facultatif)</span></label>
+    <p class="champ__aide" id="nom-aide">Par défaut, le nom du site.</p>
+    <input class="champ__saisie" type="text" id="nom" name="nom" maxlength="200" aria-describedby="nom-aide" value="{{ nom or '' }}">
+  </div>
+  <button class="bouton bouton--primaire" type="submit">Lancer l'audit</button>
+</form>
+
+<section class="section" aria-labelledby="titre-echantillon">
+  <h2 id="titre-echantillon">Quelles pages choisir ?</h2>
+  <p>D'après le RGAA, l'échantillon comprend au moins ces pages, quand elles existent :</p>
+  <ul>
+    <li>l'accueil, la page contact, les mentions légales, la page « accessibilité » ;</li>
+    <li>le plan du site, l'aide, l'authentification ;</li>
+    <li>au moins une page de chaque type (article, liste, formulaire, recherche…), et les étapes d'un processus (commande, inscription) ;</li>
+    <li>enfin, des pages prises au hasard, au moins 10 % de l'échantillon.</li>
+  </ul>
+  <p><a href="https://accessibilite.numerique.gouv.fr/obligations/evaluation-conformite/">Évaluation de la conformité<span class="visuellement-cache"> (site du RGAA)</span></a></p>
+</section>
+{% endblock %}

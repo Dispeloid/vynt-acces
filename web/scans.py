@@ -5,6 +5,7 @@ Chaque scan a son dossier dans VYNT_DONNEES (par défaut donnees/scans/<id>/) :
   rapport-accessibilite.json le rapport du moteur, tel qu'il est sorti du scan
   grille.json                les réponses de la personne dans la grille d'évaluation
   capture.png, captures/     captures prises pendant le scan
+Un scan peut faire partie d'un audit multi-pages (champ « audit » de etat.json, voir audits.py).
 Un seul scan tourne à la fois : un navigateur par scan, c'est lourd pour un petit serveur.
 """
 from __future__ import annotations
@@ -208,14 +209,41 @@ def demarrer() -> None:
         _ouvrier.start()
 
 
+def en_file() -> int:
+    """Nombre de scans en attente."""
+    return _file.qsize()
+
+
+def enregistrer(url: str, audit: str | None = None) -> dict:
+    """Crée un scan pour une URL déjà validée et le met dans la file, sans limite de file.
+    audit : identifiant de l'audit multi-pages dont la page fait partie (audits.py)."""
+    scan_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
+    etat = {"id": scan_id, "url": url, "statut": "en_attente", "cree_le": _maintenant(),
+            "adresse_privee": adresse_privee(url)}
+    if audit:
+        etat["audit"] = audit
+    _ecrire_etat(etat)
+    _file.put(scan_id)
+    return etat
+
+
 def creer(url: str) -> dict:
     """Enregistre un scan et le met dans la file. Lève UrlRefusee si l'URL ou la file ne conviennent pas."""
     url = valider_url(url)
     if _file.qsize() >= FILE_MAX:
         raise UrlRefusee("Trop de scans en attente : réessayez dans une minute.")
-    scan_id = datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(3)
-    etat = {"id": scan_id, "url": url, "statut": "en_attente", "cree_le": _maintenant(),
-            "adresse_privee": adresse_privee(url)}
+    return enregistrer(url)
+
+
+def relancer(scan_id: str) -> dict:
+    """Remet dans la file un scan en échec, sous le même identifiant (il garde sa place dans son audit)."""
+    etat = lire_etat(scan_id)
+    if etat["statut"] != "echec":
+        raise UrlRefusee("Seule une analyse échouée peut être relancée.")
+    if _file.qsize() >= FILE_MAX:
+        raise UrlRefusee("Trop de scans en attente : réessayez dans une minute.")
+    etat = {k: v for k, v in etat.items() if k not in ("erreur", "fin", "debut")}
+    etat.update(statut="en_attente", cree_le=_maintenant())
     _ecrire_etat(etat)
     _file.put(scan_id)
     return etat
