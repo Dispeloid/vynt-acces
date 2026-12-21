@@ -147,6 +147,14 @@ def etats_pages(audit: dict) -> list[dict]:
     return etats
 
 
+def page_en_cours(etats: list[dict]) -> dict | None:
+    """Page de l'audit en cours d'analyse : {numero, url, etape}, ou None."""
+    for i, e in enumerate(etats, start=1):
+        if e["statut"] == "en_cours":
+            return {"numero": i, "url": e["url"], "etape": scans.etape(e)}
+    return None
+
+
 def avancement(etats: list[dict]) -> dict:
     """Statut de l'audit : terminé quand chaque page est terminée ou en échec."""
     faites = sum(1 for e in etats if e["statut"] in ("termine", "echec"))

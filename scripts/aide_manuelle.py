@@ -94,7 +94,7 @@ JS_DIFF = """async ([avec, sans, el, marge]) => {
            avec: visibleDansEcran ? decouper(ia) : null, sans: visibleDansEcran ? decouper(is) : null };
 }"""
 
-def parcours_clavier(page, dossier):
+def parcours_clavier(page, dossier, progres=None):
     """Appuie sur Tab, arrêt par arrêt. À chaque arrêt : capture de l'écran avec le focus, puis sans (élément
     quitté). Si rien ne change à l'écran, la prise de focus n'est probablement pas visible (critère 10.7).
     L'écran entier est comparé, pour ne pas manquer un focus dessiné autour d'une carte ou d'un parent."""
@@ -104,6 +104,8 @@ def parcours_clavier(page, dossier):
     atelier = page.context.browser.new_page()  # page vierge, hors du site, pour comparer les images
     arrets, piege, premier = [], None, None
     for i in range(1, MAX_ARRETS + 1):
+        if progres and (i == 1 or i % 5 == 0):
+            progres("clavier", f"Arrêt {i} sur {MAX_ARRETS} au plus.")
         page.keyboard.press("Tab")
         page.wait_for_timeout(120)
         a = page.evaluate(JS_ARRET)
@@ -157,19 +159,24 @@ def _capture_pleine(page, chemin):
 def _defilement_horizontal(page):
     return page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
 
-def capturer(page, out_dir):
-    """Captures pour les vérifications à la main. Modifie la page (taille, styles) : à lancer en dernier."""
+def capturer(page, out_dir, progres=None):
+    """Captures pour les vérifications à la main. Modifie la page (taille, styles) : à lancer en dernier.
+    progres(cle, detail=None) : voir audit_pages.ETAPES."""
+    progres = progres or (lambda cle, detail=None: None)
     dossier = out_dir / "captures"
     dossier.mkdir(parents=True, exist_ok=True)
     taille = dict(page.viewport_size)
-    clavier = parcours_clavier(page, dossier)
+    progres("clavier")
+    clavier = parcours_clavier(page, dossier, progres)
 
+    progres("affichages", "Zoom 200 %.")
     # Zoom 200 % : même rendu qu'une fenêtre deux fois plus étroite (10.4)
     page.set_viewport_size({"width": taille["width"] // 2, "height": taille["height"]})
     page.wait_for_timeout(300)
     _capture_pleine(page, dossier / "zoom-200.png")
     zoom_defile = _defilement_horizontal(page)
 
+    progres("affichages", "320 pixels de large.")
     # 320 px de large : reflow sans défilement horizontal (10.11, et 13.9 en portrait)
     page.set_viewport_size({"width": 320, "height": 640})
     page.wait_for_timeout(300)
@@ -178,6 +185,7 @@ def capturer(page, out_dir):
     page.set_viewport_size(taille)
     page.wait_for_timeout(300)
 
+    progres("affichages", "Espacements du texte augmentés.")
     # Espacements du texte augmentés (10.12)
     page.evaluate("css => { const s = document.createElement('style'); s.id = 'vynt-espacements'; s.textContent = css; "
                   "document.head.appendChild(s); }", CSS_ESPACEMENTS)
@@ -185,6 +193,7 @@ def capturer(page, out_dir):
     _capture_pleine(page, dossier / "espacements.png")
     page.evaluate("() => document.getElementById('vynt-espacements').remove()")
 
+    progres("affichages", "Page sans feuille de style.")
     # Page sans CSS (10.1, 10.2, 10.3) : en dernier, la page n'est pas restaurée
     page.evaluate("() => { for (const s of document.styleSheets) { try { s.disabled = true; } catch (e) {} } "
                   "for (const e of document.querySelectorAll('[style]')) e.removeAttribute('style'); "

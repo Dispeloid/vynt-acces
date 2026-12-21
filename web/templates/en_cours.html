@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import suivi_etapes %}
 {% block contenu %}
 {% if etat.statut == "echec" %}
 <h1>L'analyse a échoué</h1>
@@ -6,6 +7,7 @@
 {% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 <div class="message message--erreur">
   <p>{{ etat.erreur or "Le scan a échoué." }}</p>
+  {% if etape_echec %}<p>L'analyse s'est arrêtée pendant l'étape « {{ etape_echec }} ».</p>{% endif %}
 </div>
 {% if audit %}
 <form method="post" action="/scans/{{ etat.id }}/relancer" class="actions">
@@ -26,8 +28,17 @@
 {% if etat.adresse_privee %}
 <div class="message message--info"><p>Cette adresse est sur un réseau local. C'est possible tant que l'outil reste en usage local.</p></div>
 {% endif %}
-<div class="message message--info" data-suivi="/scans/{{ etat.id }}/etat">
-  <p role="status" id="statut-scan">{% if etat.statut == "en_attente" %}Analyse en attente : une autre analyse est en cours.{% else %}Analyse en cours : la page est chargée dans un navigateur, puis testée. Cela prend de 10 à 30 secondes.{% endif %}</p>
+<div class="attente" data-suivi="/scans/{{ etat.id }}/etat" data-etape="{{ etape.cle if etape else '' }}">
+  <div class="attente__tete">
+    <span class="chargeur" aria-hidden="true"></span>
+    <div>
+      <p class="attente__titre" role="status" id="statut-scan">{% if etat.statut == "en_attente" %}En attente : une autre analyse est en cours.{% elif etape %}Étape {{ etape.numero }} sur {{ etape.total }} : {{ etape.libelle }}{% else %}Démarrage de l'analyse{% endif %}</p>
+      <p class="attente__explication" id="etape-explication">{% if etape %}{{ etape.explication }}{% elif etat.statut == "en_attente" %}L'outil analyse une page à la fois. Celle-ci démarrera dès que la précédente sera terminée.{% else %}La page va être chargée dans un navigateur, puis testée.{% endif %}</p>
+      <p class="attente__detail" id="etape-detail">{{ etape.detail if etape else "" }}</p>
+    </div>
+  </div>
+  {{ suivi_etapes(etape, ETAPES) }}
+  <p class="meta">Une analyse prend de 10 à 60 secondes selon la page.<span id="ecoule-bloc"{% if not etat.debut %} hidden{% endif %}> Temps écoulé : <span id="ecoule" data-depuis="{{ etat.debut or '' }}"></span></span></p>
 </div>
 <p>Le rapport s'affichera tout seul sur cette page. Sinon : <a href="/scans/{{ etat.id }}">actualiser la page</a>.</p>
 {% endif %}
