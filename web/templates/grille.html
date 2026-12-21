@@ -10,6 +10,7 @@
 <h1>Grille d'évaluation RGAA</h1>
 <p class="url">{{ r.page.url_finale or etat.url }}</p>
 <p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }}{% if bilan.evalues %} · Grille modifiée le {{ reponses_modifiees_le | date_locale }}{% endif %}</p>
+{% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 <div class="actions">
   <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}">Retour au rapport</a>
   <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport et la grille (JSON)</a>

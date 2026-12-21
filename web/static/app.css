@@ -84,11 +84,21 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
   border: var(--stroke-default) solid var(--border-default); border-radius: var(--border-radius-100);
   padding: var(--spacing-100) var(--spacing-150);
 }
+.champ__saisie--zone { resize: vertical; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: var(--font-size-body-small); }
 .champ__saisie[aria-invalid="true"] { border-color: var(--status-error-border); border-width: var(--stroke-focus); }
 .champ__erreur {
   margin: 0; padding: var(--spacing-75) var(--spacing-150); border-radius: var(--border-radius-50);
   background: var(--status-error-bg); color: var(--status-error-text); font-weight: 600;
 }
+
+/* Choix de l'échantillon */
+.groupe { border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-150); padding: var(--spacing-200) var(--spacing-250); margin: 0 0 var(--spacing-300); max-width: 60rem; }
+.groupe__titre { font-weight: 700; font-size: var(--font-size-body-large); padding-inline: var(--spacing-75); }
+.choix-liste { list-style: none; padding: 0; margin: 0 0 var(--spacing-150); }
+.choix { display: flex; gap: var(--spacing-150); align-items: flex-start; padding-block: var(--spacing-75); }
+.choix input { margin-top: var(--spacing-50); width: var(--spacing-250); height: var(--spacing-250); flex: none; accent-color: var(--accent); }
+.choix__detail { display: block; font-size: var(--font-size-body-small); }
+.choix--absent { color: var(--text-secondary); display: list-item; list-style: disc; margin-left: var(--spacing-300); }
 
 /* Messages d'état et pastilles : couleurs de statut, toujours doublées par un texte */
 .message { padding: var(--spacing-200) var(--spacing-250); border-radius: var(--border-radius-100); border-left: var(--spacing-50) solid; margin-block: var(--spacing-300); max-width: 60rem; }

@@ -16,6 +16,7 @@
       <nav aria-label="Navigation principale">
         <ul class="menu">
           <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Nouvelle analyse</a></li>
+          <li><a href="/audits/nouveau" {% if request.url.path == "/audits/nouveau" %}aria-current="page"{% endif %}>Audit de site</a></li>
           <li><a href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>Historique</a></li>
         </ul>
       </nav>

@@ -2,6 +2,28 @@
 {% from "_macros.html" import statut_scan %}
 {% block contenu %}
 <h1>Historique des analyses</h1>
+{% if audits %}
+<section class="section" aria-labelledby="titre-audits">
+<h2 id="titre-audits">Audits de site</h2>
+<div class="tableau-defilant" role="region" aria-label="Tableau des audits de site" tabindex="0">
+<table class="tableau">
+  <caption class="visuellement-cache">Audits de site, du plus récent au plus ancien</caption>
+  <thead><tr><th scope="col">Date</th><th scope="col">Audit</th><th scope="col">Statut</th><th scope="col">Pages analysées</th></tr></thead>
+  <tbody>
+  {% for a in audits %}
+    <tr>
+      <td>{{ a.cree_le | date_locale }}</td>
+      <td><a href="/audits/{{ a.id }}">{{ a.nom or a.site }}</a>{% if a.nom %}<br><span class="url">{{ a.site }}</span>{% endif %}</td>
+      <td>{{ statut_scan(a.avancement.statut) }}</td>
+      <td>{{ a.avancement.faites - a.avancement.echecs }} / {{ a.avancement.total }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</section>
+<h2>Pages analysées seules</h2>
+{% endif %}
 {% if liste %}
 <div class="tableau-defilant" role="region" aria-label="Historique des analyses" tabindex="0">
 <table class="tableau">

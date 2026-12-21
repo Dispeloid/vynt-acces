@@ -11,6 +11,7 @@ Audit d'accessibilité web aligné sur le **RGAA 4.1.2** : analyse automatique a
 - **Vocalisation** : rôle et nom accessible exposés par Chromium pour chaque élément en échec.
 - **Aide à l'évaluation manuelle** : parcours au clavier (focus visible, ordre, piège), captures à 200 %, à 320 px, avec espacements augmentés et sans CSS, critères probablement sans objet et consigne de vérification par critère.
 - **Grille d'évaluation** : conforme, non conforme ou non applicable pour chaque critère, avec des suggestions à valider et le taux de conformité RGAA.
+- **Audit de site** : un échantillon de 2 à 20 pages d'un même site, analysées l'une après l'autre. L'échantillon peut être proposé à partir des liens de l'accueil : pages exigées par le RGAA repérées (contact, mentions légales, accessibilité, plan du site, aide, authentification) et pages tirées au hasard (au moins 10 %), à ajuster avant de lancer. Erreurs regroupées sur l'ensemble des pages (une erreur partout vient souvent du gabarit commun), résultat de chaque critère sur le site, taux de conformité du site et taux moyen selon les règles du RGAA, export JSON.
 - **Audit de design system** : contraste de chaque état de composant, avec des corrections qui réutilisent les tokens existants.
 - **Rapports** : Markdown, HTML et JSON, validés par un schéma commun (`schemas/rapport.schema.json`).
 

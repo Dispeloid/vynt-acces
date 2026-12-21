@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pastille, priorite, statut_scan %}
+{% block contenu %}
+<h1>Audit de site : {{ audit.nom or audit.site }}</h1>
+<p class="meta">{{ av.total }} page(s) · Lancé le {{ audit.cree_le | date_locale }}</p>
+<div class="actions">
+  {% if av.statut in ("termine", "echec") %}<a class="bouton bouton--secondaire" href="/audits/{{ audit.id }}/rapport.json" download>Exporter l'audit (JSON)</a>{% endif %}
+  <a class="bouton bouton--secondaire" href="/audits/nouveau">Nouvel audit</a>
+</div>
+
+{% if av.statut in ("en_attente", "en_cours") %}
+<div class="message message--info" data-suivi="/audits/{{ audit.id }}/etat" data-faites="{{ av.faites }}">
+  <p role="status" id="statut-scan">{{ av.faites }} page(s) analysée(s) sur {{ av.total }}. Les pages sont analysées l'une après l'autre.</p>
+</div>
+{% elif av.echecs %}
+<div class="message message--alerte"><p>{{ av.echecs }} page(s) sur {{ av.total }} n'ont pas pu être analysées : elles sont hors du bilan. Ouvrez-les pour relancer l'analyse.</p></div>
+{% endif %}
+
+<section class="section" aria-labelledby="titre-bilan">
+  <h2 id="titre-bilan">Bilan du site</h2>
+  {% if bilan %}{% set cp = bilan.compte %}
+  <ul class="cartes">
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.taux_conformite | taux }}</p>
+      <p class="carte__libelle">taux de conformité du site{% if bilan.evalues and bilan.provisoire %} provisoire{% endif %}</p>
+      <p class="carte__detail">{% if bilan.taux_conformite is none %}Pas encore de critère conforme ou non conforme : remplissez les grilles des pages{% else %}{{ cp.conforme }} critère(s) validé(s) sur {{ cp.conforme + cp.non_conforme }} applicable(s){% endif %}</p>
+    </li>
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.taux_moyen | taux }}</p>
+      <p class="carte__libelle">taux moyen des pages</p>
+      <p class="carte__detail">{% if bilan.taux_moyen_sur %}moyenne sur {{ bilan.taux_moyen_sur }} page(s) évaluée(s){% else %}aucune page évaluée{% endif %}</p>
+    </li>
+    <li class="carte">
+      <p class="carte__chiffre">{{ bilan.pages_completes }} / {{ bilan.pages }}</p>
+      <p class="carte__libelle">grilles complètes</p>
+      <p class="carte__detail">{% if bilan.pages_evaluees %}{{ bilan.pages_evaluees }} grille(s) commencée(s) · {{ cp.non_conforme }} critère(s) non conforme(s) sur le site{% else %}Aucune grille commencée : ouvrez une page dans le tableau ci-dessous{% endif %}</p>
+    </li>
+  </ul>
+  <p class="note">Règles du RGAA : un critère est validé s'il l'est sur toutes les pages où il s'applique, et une seule page non conforme l'invalide. Il est applicable s'il l'est sur au moins une page. Le taux reste provisoire tant que les grilles des pages ne sont pas complètes.</p>
+  {% else %}
+  <p>Le bilan s'affichera quand une première page aura été analysée.</p>
+  {% endif %}
+</section>
+
+<section class="section" aria-labelledby="titre-pages">
+  <h2 id="titre-pages">Pages de l'échantillon</h2>
+  <div class="tableau-defilant" role="region" aria-label="Tableau des pages de l'échantillon" tabindex="0">
+  <table class="tableau">
+    <caption class="visuellement-cache">Pages de l'échantillon, dans l'ordre de l'analyse</caption>
+    <thead><tr><th scope="col">N°</th><th scope="col">Page</th><th scope="col">Statut</th><th scope="col">Constats</th><th scope="col">Dont P1</th><th scope="col">Taux de la page</th></tr></thead>
+    <tbody>
+    {% for e in v.lignes %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><a href="/scans/{{ e.id }}">{{ e.titre or e.url }}</a><br><span class="url">{{ e.url }}</span></td>
+        <td>{{ statut_scan(e.statut) }}</td>
+        <td>{{ e.constats if e.constats is defined else "—" }}</td>
+        <td>{{ e.p1 if e.p1 is defined else "—" }}</td>
+        <td>{% if e.bilan %}<a href="/scans/{{ e.id }}/grille">{% if e.bilan.evalues %}{{ e.bilan.taux_conformite | taux }}{% else %}À évaluer{% endif %}<span class="visuellement-cache"> : grille d'évaluation de {{ e.titre or e.url }}</span></a>{% if e.bilan.evalues and e.bilan.provisoire %}<br><span class="liste-scans__meta">provisoire, {{ e.bilan.evalues }} critère(s) sur {{ e.bilan.criteres_total }}</span>{% endif %}{% else %}—{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if v.constats_communs %}
+<section class="section" aria-labelledby="titre-communs">
+  <h2 id="titre-communs">Erreurs sur l'ensemble du site</h2>
+  <p>Les constats automatiques, regroupés par règle. Une erreur présente sur toutes les pages vient souvent du gabarit commun (en-tête, menu, pied de page) : la corriger une fois la corrige partout.</p>
+  {% for g in v.constats_communs %}
+  <article class="constat" aria-labelledby="commun-{{ loop.index }}">
+    <h3 id="commun-{{ loop.index }}" class="constat__titre">{{ g.titre }}</h3>
+    <p class="constat__pastilles">{{ priorite(g.priorite) }} {{ pastille("Critère " ~ g.critere_rgaa) }} {% if g.toutes_les_pages %}{{ pastille("Sur toutes les pages", "alerte") }}{% else %}{{ pastille(g.pages | length ~ " page(s) sur " ~ av.total) }}{% endif %}</p>
+    {% if g.recommandation %}<p>{{ g.recommandation }}{% if g.lien_rgaa %} · <a href="{{ g.lien_rgaa }}">fiche du critère {{ g.critere_rgaa }}<span class="visuellement-cache"> (site du RGAA)</span></a>{% endif %}</p>{% endif %}
+    <details class="depliant">
+      <summary>{{ g.elements }} élément(s) sur {{ g.pages | length }} page(s)</summary>
+      <ul>
+        {% for p in g.pages %}<li><a href="/scans/{{ p.id }}#{{ p.constat }}">Page {{ numeros_ligne[p.id] }} : {{ p.url }}</a> ({{ p.elements }} élément(s))</li>{% endfor %}
+      </ul>
+    </details>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if couverture %}
+<section class="section" aria-labelledby="titre-couverture">
+  <h2 id="titre-couverture">Critères sur le site</h2>
+  <p>Pour chaque critère : le résultat automatique le plus défavorable de l'échantillon, et le statut sur le site d'après vos grilles.</p>
+  {% for theme, crits in couverture.items() %}
+  <details class="depliant theme">
+    <summary class="theme__nom">{{ theme }} ({{ crits | length }} critères)</summary>
+    <div class="tableau-defilant" role="region" aria-label="Critères : {{ theme }}" tabindex="0">
+    <table class="tableau">
+      <caption class="visuellement-cache">Critères de la thématique {{ theme }}</caption>
+      <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat automatique</th><th scope="col">Statut sur le site</th></tr></thead>
+      <tbody>
+      {% for c in crits %}{% set st = statuts_site.get(c.numero, "non_evalue") %}
+        <tr>
+          <td><a href="{{ c.lien }}">{{ c.numero }}<span class="visuellement-cache"> (fiche du critère, site du RGAA)</span></a></td>
+          <td>{{ c.intitule }}</td>
+          <td>{{ pastille(c.resultat_fr, TON_RESULTAT.get(c.resultat, "neutre")) }}{% if c.pages_en_erreur %}<br><span class="liste-scans__meta">erreur sur {% for pid in c.pages_en_erreur %}<a href="/scans/{{ pid }}">la page {{ numeros_ligne[pid] }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}</td>
+          <td>{{ pastille(STATUT_GRILLE_SITE[st], TON_GRILLE.get(st, "neutre")) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </details>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

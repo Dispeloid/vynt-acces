@@ -18,6 +18,20 @@
     });
   }
 
+  // Choix de l'échantillon : nombre de pages cochées, annoncé aux lecteurs d'écran (sans bloquer l'envoi :
+  // le serveur refuse au-delà de la limite, avec un message)
+  const echantillon = document.querySelector("[data-echantillon]");
+  if (echantillon) {
+    const compte = document.getElementById("compte-pages");
+    const max = Number(echantillon.dataset.max);
+    const majCompte = () => {
+      const n = echantillon.querySelectorAll('input[name="pages"]:checked').length;
+      compte.textContent = `${n} page(s) cochée(s)` + (n > max ? `, c'est plus que la limite de ${max} : décochez-en ${n - max}.` : ".");
+    };
+    echantillon.addEventListener("change", majCompte);
+    majCompte();
+  }
+
   // Suivi d'une analyse : on interroge l'état toutes les 2 secondes, le message est lu par les lecteurs d'écran
   const suivi = document.querySelector("[data-suivi]");
   if (!suivi) return;
@@ -27,6 +41,11 @@
     try {
       const rep = await fetch(suivi.dataset.suivi, { headers: { Accept: "application/json" } });
       const etat = await rep.json();
+      // Audit de site : une page de plus est analysée, on recharge pour l'afficher dans le tableau et le bilan
+      if (etat.faites !== undefined && String(etat.faites) !== suivi.dataset.faites) {
+        window.location.reload();
+        return;
+      }
       if (etat.statut === "termine" || etat.statut === "echec") {
         statut.textContent = etat.statut === "termine" ? "Analyse terminée. Chargement du rapport…" : "L'analyse a échoué. Chargement du détail…";
         window.location.reload();
