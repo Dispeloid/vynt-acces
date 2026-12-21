@@ -151,6 +151,10 @@ def main():
         r = client.get("/")
         assert r.status_code == 200 and '<label class="champ__etiquette" for="url">' in r.text
         assert '<html lang="fr">' in r.text and 'href="#contenu"' in r.text, "langue et lien d'évitement"
+        import app as appli
+        assert f'src="/static/app.js?v={appli.VERSION_STATIQUE}"' in r.text and f'app.css?v={appli.VERSION_STATIQUE}"' in r.text, \
+            "adresse versionnée : pas de vieux script en cache après une mise à jour"
+        assert client.get(f"/static/app.js?v={appli.VERSION_STATIQUE}").status_code == 200
 
         # URL refusées : schéma autre que http(s), vide, identifiants dans l'adresse
         for mauvaise, attendu in (("file:///etc/passwd", "http:// ou https://"), ("javascript:alert(1)", "http:// ou https://"),
