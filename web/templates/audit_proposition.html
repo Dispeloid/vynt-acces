@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% macro case(page, coche, n) -%}
+<li class="choix">
+  <input type="checkbox" id="page-{{ n }}" name="pages" value="{{ page.url }}"{% if coche %} checked{% endif %}>
+  <label for="page-{{ n }}">{{ page.texte or page.url }}<span class="url choix__detail">{{ page.url }}{% if page.zone %} · {{ page.zone }}{% endif %}</span></label>
+</li>
+{%- endmacro %}
+{% block contenu %}
+<h1>Échantillon proposé pour {{ p.site }}</h1>
+<p class="intro">Cochez les pages à auditer, de {{ PAGES_MIN }} à {{ PAGES_MAX }}. Les pages exigées par le RGAA et les pages tirées au hasard sont cochées d'office.</p>
+<p class="meta">Accueil lu : {% if p.titre %}« {{ p.titre }} » · {% endif %}<span class="url">{{ p.accueil }}</span></p>
+
+{% if not p.liens_du_site %}
+<div class="message message--alerte">
+  <p>L'accueil ne contient aucun lien vers d'autres pages du site. Le site bloque peut-être les navigateurs automatiques (page de vérification anti-robot), ou ses liens ne sont pas de vrais liens. Ajoutez les adresses à la main plus bas.</p>
+</div>
+{% endif %}
+<form method="post" action="/audits" novalidate data-echantillon data-max="{{ PAGES_MAX }}">
+  <fieldset class="groupe">
+    <legend class="groupe__titre">Page d'accueil</legend>
+    <ul class="choix-liste">{{ case({"url": p.accueil, "texte": "Accueil", "zone": ""}, true, "accueil") }}</ul>
+  </fieldset>
+
+  <fieldset class="groupe">
+    <legend class="groupe__titre">Pages exigées par le RGAA</legend>
+    <ul class="choix-liste">
+    {% for e in p.exigees %}
+      {% if e.page %}
+      {{ case({"url": e.page.url, "texte": e.libelle ~ " : « " ~ (e.page.texte or e.page.url) ~ " »", "zone": e.page.zone}, true, "exigee-" ~ e.cle) }}
+      {% else %}
+      <li class="choix choix--absent">{{ e.libelle }} : pas trouvée dans les liens de l'accueil. Si elle existe, ajoutez son adresse plus bas.</li>
+      {% endif %}
+    {% endfor %}
+    </ul>
+    <p class="note">Repérées d'après l'intitulé ou l'adresse des liens : vérifiez que chaque page cochée est bien la bonne.</p>
+  </fieldset>
+
+  {% if p.hasard %}
+  <fieldset class="groupe">
+    <legend class="groupe__titre">Pages au hasard</legend>
+    <p class="note">Le RGAA demande d'ajouter des pages prises au hasard, au moins 10 % de l'échantillon. Elles sont tirées parmi les autres liens de l'accueil.</p>
+    <ul class="choix-liste">
+    {% for page in p.hasard %}{{ case(page, true, "hasard-" ~ loop.index) }}{% endfor %}
+    </ul>
+  </fieldset>
+  {% endif %}
+
+  {% if p.autres %}
+  <fieldset class="groupe">
+    <legend class="groupe__titre">Autres pages liées depuis l'accueil ({{ p.autres | length }})</legend>
+    <p class="note">Cochez au moins une page de chaque type de contenu (article, liste, formulaire, recherche…) et les étapes d'un processus (commande, inscription).</p>
+    <ul class="choix-liste">
+    {% for page in p.autres %}{{ case(page, false, "autre-" ~ loop.index) }}{% endfor %}
+    </ul>
+  </fieldset>
+  {% endif %}
+
+  <div class="formulaire">
+    <div class="champ">
+      <label class="champ__etiquette" for="adresses">Autres adresses <span class="champ__obligatoire">(facultatif)</span></label>
+      <p class="champ__aide" id="adresses-aide">Une par ligne : une page exigée que l'outil n'a pas trouvée, une étape de processus, une page non liée depuis l'accueil.</p>
+      <textarea class="champ__saisie champ__saisie--zone" id="adresses" name="adresses" rows="4" spellcheck="false" aria-describedby="adresses-aide"></textarea>
+    </div>
+    <div class="champ">
+      <label class="champ__etiquette" for="nom">Nom de l'audit <span class="champ__obligatoire">(facultatif)</span></label>
+      <input class="champ__saisie" type="text" id="nom" name="nom" maxlength="200" value="">
+    </div>
+    <p role="status" id="compte-pages" class="meta"></p>
+    <div class="actions">
+      <button class="bouton bouton--primaire" type="submit">Lancer l'audit</button>
+      <a class="bouton bouton--secondaire" href="/audits/nouveau">Changer de site</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

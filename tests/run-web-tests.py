@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from fastapi.testclient import TestClient  # noqa: E402
 import audit_pages  # noqa: E402
 import audits  # noqa: E402
+import echantillon  # noqa: E402
+import random  # noqa: E402
 import grille  # noqa: E402
 import reseau  # noqa: E402
 import scans  # noqa: E402
@@ -66,6 +68,14 @@ def tester_reseau():
     assert msg.startswith("Cette adresse mène au réseau local") and "10.0.0.1" in msg
 
 
+LIENS_ACCUEIL = [{"href": "/contact", "texte": "Nous écrire"}, {"href": "/mon-compte", "texte": "Espace client"},
+                 {"href": "https://www.exemple.fr/infos/mentions-legales.html", "texte": "Infos"},
+                 {"href": "/a11y", "texte": "Accessibilité : partiellement conforme"}, {"href": "/guide.pdf", "texte": "Guide"},
+                 {"href": "mailto:a@exemple.fr", "texte": "Écrire"}, {"href": "https://autre.fr/", "texte": "Partenaire"},
+                 {"href": "javascript:void(0)", "texte": "Menu"}, {"href": "/blog", "texte": "Blog"},
+                 {"href": "/blog#haut", "texte": "Blog"}, {"href": "/produits", "texte": "Produits"}, {"href": "/", "texte": "Accueil"}]
+
+
 def tester_echantillon():
     """Audit multi-pages : choix de l'échantillon et règles du RGAA pour le taux du site, sans navigateur."""
     refus = lambda adresses: (lambda: audits.valider_echantillon(adresses))
@@ -83,6 +93,21 @@ def tester_echantillon():
     assert audits.valider_echantillon(["exemple.fr", "https://www.exemple.fr/contact#form", "exemple.fr/"]) == \
         ["https://exemple.fr/", "https://www.exemple.fr/contact"], "www. = même site, doublons retirés"
     assert audits.lire_liste("  a\n\n b \r\n") == ["a", "b"]
+
+    # Proposition depuis l'accueil : pages exigées repérées, fichiers et autres sites écartés, 10 % au hasard
+    pr = echantillon.proposer("https://exemple.fr/", LIENS_ACCUEIL, random.Random(1))
+    trouve = {e["cle"]: (e["page"] or {}).get("url") for e in pr["exigees"]}
+    assert trouve == {"contact": "https://exemple.fr/contact", "mentions": "https://www.exemple.fr/infos/mentions-legales.html",
+                      "accessibilite": "https://exemple.fr/a11y", "plan": None, "aide": None,
+                      "authentification": "https://exemple.fr/mon-compte"}, trouve
+    assert len(pr["hasard"]) == 1, "5 pages (accueil + 4 exigées) : 10 % arrondi au-dessus = 1"
+    assert {p["url"] for p in pr["hasard"] + pr["autres"]} == {"https://exemple.fr/blog", "https://exemple.fr/produits"}
+    assert echantillon.proposer("https://exemple.fr/", [])["hasard"] == []
+    pr = echantillon.proposer("https://exemple.fr/", [
+        {"href": "/notions-accessibilite-numerique", "texte": "Notions d'accessibilité", "zone": "navigation"},
+        {"href": "/infos/a11y", "texte": "Accessibilité : partiellement conforme", "zone": "pied de page"}])
+    assert pr["exigees"][2]["page"]["url"] == "https://exemple.fr/infos/a11y", "la mention du pied de page l'emporte"
+    assert echantillon.nettoyer("../a/b?x=1#y", "https://exemple.fr/c/d") == "https://exemple.fr/a/b?x=1"
 
     # Statut d'un critère sur le site
     st = audits.statut_site
@@ -250,6 +275,30 @@ def main():
         assert 'aria-current="page"' in page
         assert client.get("/sante").text == "ok"
 
+        # Proposition de l'échantillon depuis l'accueil (lecture des liens remplacée : pas de navigateur)
+        audits.lecteur = lambda url: {"url_finale": url, "titre": "Accueil d'exemple", "liens": LIENS_ACCUEIL}
+        r = client.post("/audits/proposer", data={"accueil": "exemple.fr"})
+        page = html.unescape(r.text)
+        assert r.status_code == 200 and "<h1>Échantillon proposé pour exemple.fr</h1>" in page
+        assert page.count('name="pages"') == 7 and page.count(" checked>") == 6, "accueil + 4 exigées + 1 au hasard cochées"
+        assert "Plan du site : pas trouvée dans les liens de l'accueil" in page and "guide.pdf" not in page
+        assert 'value="https://exemple.fr/contact" checked' in page
+        assert "aucun lien vers d'autres pages" not in page
+        audits.lecteur = lambda url: {"url_finale": url, "titre": "Vérification", "liens": []}
+        page = html.unescape(client.post("/audits/proposer", data={"accueil": "exemple.fr"}).text)
+        assert "aucun lien vers d'autres pages du site" in page and page.count('name="pages"') == 1
+        audits.lecteur = lambda url: {"url_finale": "https://ailleurs.fr/", "liens": []}
+        r = client.post("/audits/proposer", data={"accueil": "exemple.fr"})
+        assert r.status_code == 422 and "redirige vers un autre site (ailleurs.fr)" in html.unescape(r.text)
+        assert 'id="accueil-erreur"' in r.text and 'aria-invalid="true"' in r.text
+        def lecteur_en_panne(url):
+            raise RuntimeError("Page.goto: net::ERR_NAME_NOT_RESOLVED at " + url)
+        audits.lecteur = lecteur_en_panne
+        r = client.post("/audits/proposer", data={"accueil": "site-introuvable.invalid"})
+        assert r.status_code == 422 and "Le site est introuvable" in html.unescape(r.text)
+        assert client.post("/audits/proposer", data={"accueil": "file:///etc/passwd"}).status_code == 422
+        assert not audits.lister(), "proposer ne lance rien"
+
         # Audit multi-pages : trois pages du même site, dont une en échec
         def moteur_mixte(url, dossier):
             if url.endswith("/panne"):
@@ -266,7 +315,8 @@ def main():
         assert r.status_code == 422 and "pas sur le site exemple.fr" in html.unescape(r.text) and 'aria-invalid="true"' in r.text
         assert "exemple.fr\nautre.fr" in r.text, "la saisie est gardée"
         r = client.post("/audits", follow_redirects=False,
-                        data={"adresses": "exemple.fr\nexemple.fr/contact\nexemple.fr/panne", "nom": "Site d'exemple"})
+                        data={"pages": ["https://exemple.fr/", "https://exemple.fr/contact"], "adresses": "exemple.fr/panne",
+                              "nom": "Site d'exemple"})
         assert r.status_code == 303 and r.headers["location"].startswith("/audits/")
         audit_id = r.headers["location"].rsplit("/", 1)[1]
         scans.attendre()

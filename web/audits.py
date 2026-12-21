@@ -20,6 +20,7 @@ import secrets
 from datetime import datetime
 from urllib.parse import urlsplit, urlunsplit
 
+import echantillon
 import grille
 import scans
 
@@ -71,6 +72,26 @@ def valider_echantillon(adresses: list[str]) -> list[str]:
             raise scans.UrlRefusee(f"Ligne {i} ({url[:80]}) : cette page n'est pas sur le site {site}. "
                                    "Un audit porte sur un seul site.")
     return pages
+
+
+def lecteur(url: str) -> dict:
+    """Liens de la page d'accueil, lus dans Chromium. Remplaçable dans les tests pour ne pas lancer de navigateur."""
+    return echantillon.lire_liens(url)
+
+
+def proposer(url: str) -> dict:
+    """Échantillon proposé à partir des liens de la page d'accueil (voir scripts/echantillon.py).
+    Lève scans.UrlRefusee si l'adresse est refusée, ou si l'accueil redirige vers un autre site."""
+    url = normaliser(url)
+    lu = lecteur(url)
+    finale = lu.get("url_finale") or url
+    if site_de(finale) != site_de(url):
+        raise scans.UrlRefusee(f"Cette page redirige vers un autre site ({site_de(finale)}). "
+                               "Indiquez directement l'adresse de son accueil.")
+    proposition = echantillon.proposer(finale, lu.get("liens") or [])
+    proposition["titre"] = lu.get("titre") or ""
+    proposition["site"] = site_de(finale)
+    return proposition
 
 
 # --- Stockage ------------------------------------------------------------------------------------

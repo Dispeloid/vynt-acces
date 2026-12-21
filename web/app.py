@@ -248,13 +248,31 @@ def nouvel_audit(request: Request):
     return _page(request, "audit_nouveau.html", titre_page="Auditer plusieurs pages d'un site")
 
 
-@app.post("/audits")
-def lancer_audit(request: Request, adresses: str = Form(""), nom: str = Form("")):
+@app.post("/audits/proposer", response_class=HTMLResponse)
+def proposer_echantillon(request: Request, accueil: str = Form("")):
     try:
-        audit = audits.creer(audits.lire_liste(adresses), nom)
+        if not accueil.strip():
+            raise scans.UrlRefusee("Indiquez l'adresse de la page d'accueil du site.")
+        proposition = audits.proposer(accueil)
     except scans.UrlRefusee as e:
         return _page(request, "audit_nouveau.html", statut=422, titre_page="Erreur : auditer plusieurs pages d'un site",
-                     erreur=str(e), saisie=adresses, nom=nom)
+                     erreur_accueil=str(e), accueil=accueil)
+    except Exception as e:  # page injoignable, délai dépassé, navigateur absent : même message que pour un scan
+        return _page(request, "audit_nouveau.html", statut=422, titre_page="Erreur : auditer plusieurs pages d'un site",
+                     erreur_accueil=scans._message_erreur(e).replace("Le scan a échoué", "La lecture de l'accueil a échoué"),
+                     accueil=accueil)
+    return _page(request, "audit_proposition.html", titre_page=f"Échantillon proposé : {proposition['site']}",
+                 p=proposition)
+
+
+@app.post("/audits")
+def lancer_audit(request: Request, pages: list[str] = Form([]), adresses: str = Form(""), nom: str = Form("")):
+    liste = [u for u in pages if u.strip()] + audits.lire_liste(adresses)
+    try:
+        audit = audits.creer(liste, nom)
+    except scans.UrlRefusee as e:
+        return _page(request, "audit_nouveau.html", statut=422, titre_page="Erreur : auditer plusieurs pages d'un site",
+                     erreur=str(e), saisie="\n".join(liste), nom=nom)
     return RedirectResponse(f"/audits/{audit['id']}", status_code=303)
 
 
