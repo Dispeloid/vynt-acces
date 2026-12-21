@@ -6,6 +6,7 @@ le bloc « evaluation » quand la grille d'évaluation (grille.json) a été rem
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import sys
 from contextlib import asynccontextmanager
@@ -47,6 +48,11 @@ app = FastAPI(title="VYNT Acces", lifespan=cycle_de_vie, docs_url=None, redoc_ur
 app.mount("/static", StaticFiles(directory=ICI / "static"), name="static")
 modeles = Jinja2Templates(directory=ICI / "templates")
 
+# Version des fichiers statiques, ajoutée à leur adresse (?v=…) : après une mise à jour, le navigateur charge
+# le nouveau app.js au lieu de garder l'ancien en cache (un vieux script ne suivrait pas les nouvelles pages).
+VERSION_STATIQUE = hashlib.sha256(b"".join(
+    (ICI / "static" / f).read_bytes() for f in ("app.js", "app.css", "vynt-ui/tokens.css"))).hexdigest()[:10]
+
 
 def date_locale(iso: str | None, avec_heure: bool = True) -> str:
     if not iso:
@@ -65,7 +71,7 @@ modeles.env.filters["taux"] = grille.taux_txt
 modeles.env.globals.update(PRIORITES=PRIORITES, STATUT_SCAN=STATUT_SCAN, TON_RESULTAT=TON_RESULTAT,
                            ROLE_LABEL=report.ROLE_LABEL, STATUT_LABEL=report.STATUT_LABEL,
                            STATUTS_GRILLE=grille.STATUTS, TON_GRILLE=TON_GRILLE, NOTE_MAX=grille.NOTE_MAX,
-                           PAGES_MAX=audits.PAGES_MAX, PAGES_MIN=audits.PAGES_MIN)
+                           PAGES_MAX=audits.PAGES_MAX, PAGES_MIN=audits.PAGES_MIN, VERSION_STATIQUE=VERSION_STATIQUE)
 
 
 def arbre(lignes):
