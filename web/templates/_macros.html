@@ -1,3 +1,28 @@
+{# Icône du sprite VYNT UI (20 px), décorative : le texte qui l'accompagne porte le sens #}
+{% macro icone(nom, classe="icone") -%}
+<svg class="{{ classe }}" aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-20.svg?v={{ VERSION_STATIQUE }}#{{ nom }}"></use></svg>
+{%- endmacro %}
+
+{# Indicateur d'étapes du parcours. mode : "page" (une page) ou "site" (audit d'un échantillon).
+   courante : clé de l'étape en cours ; liens : {clé: adresse} pour revenir à une étape déjà faite. #}
+{% macro parcours(mode, courante, liens={}) -%}
+{% set etapes = [("adresse", "Adresse"), ("analyse", "Analyse"), ("rapport", "Rapport"), ("evaluation", "Évaluation")] if mode == "page"
+   else [("accueil", "Accueil du site"), ("pages", "Pages"), ("analyse", "Analyse"), ("bilan", "Bilan du site"), ("evaluation", "Évaluation")] %}
+{% set cles = etapes | map(attribute=0) | list %}
+{% set n = cles.index(courante) %}
+<nav class="parcours" aria-label="Étapes {{ 'de l\'analyse' if mode == 'page' else 'de l\'audit de site' }}">
+  <ol class="parcours__liste">
+    {% for cle, libelle in etapes %}
+    {% set etat = "fait" if loop.index0 < n else ("en-cours" if loop.index0 == n else "a-venir") %}
+    <li class="parcours__etape" data-etat="{{ etat }}"{% if etat == "en-cours" %} aria-current="step"{% endif %}>
+      <span class="parcours__numero" aria-hidden="true">{{ loop.index }}</span>
+      {% if liens.get(cle) and etat != "en-cours" %}<a href="{{ liens[cle] }}">{{ libelle }}</a>{% else %}<span>{{ libelle }}</span>{% endif %}<span class="visuellement-cache"> : étape {{ loop.index }} sur {{ etapes | length }}, {{ {"fait": "faite", "en-cours": "en cours", "a-venir": "à venir"}[etat] }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{%- endmacro %}
+
 {% macro pastille(texte, ton="neutre") -%}
 <span class="pastille pastille--{{ ton }}">{{ texte }}</span>
 {%- endmacro %}

@@ -1,28 +1,59 @@
 {% extends "base.html" %}
-{% from "_macros.html" import statut_scan %}
+{% from "_macros.html" import statut_scan, icone %}
 {% block contenu %}
-<h1>Analyser une page</h1>
+<h1>Que voulez-vous analyser ?</h1>
 <p class="intro">VYNT Acces charge la page dans un navigateur, la teste avec axe-core et traduit les résultats en constats RGAA, en français, avec la correction à faire.</p>
 
 {% if erreur %}
-<div class="message message--erreur" id="resume-erreurs" tabindex="-1" data-focus>
-  <h2 class="message__titre">L'analyse n'a pas pu démarrer</h2>
+<div class="vynt-message vynt-message--error message message--erreur" id="resume-erreurs" tabindex="-1" data-focus>
+  <h2 class="message__titre">Erreur : l'analyse n'a pas pu démarrer</h2>
   <p><a href="#url">{{ erreur }}</a></p>
 </div>
 {% endif %}
 
-<form class="formulaire" method="post" action="/scans" novalidate>
-  <div class="champ">
-    <label class="champ__etiquette" for="url">Adresse de la page <span class="champ__obligatoire">(obligatoire)</span></label>
-    <p class="champ__aide" id="url-aide">Exemple : https://exemple.fr/contact. L'analyse prend de 10 à 30 secondes.</p>
-    {% if erreur %}<p class="champ__erreur" id="url-erreur"><span class="visuellement-cache">Erreur : </span>{{ erreur }}</p>{% endif %}
-    <input class="champ__saisie" type="text" inputmode="url" id="url" name="url" autocomplete="url" spellcheck="false"
-           aria-required="true" value="{{ saisie or '' }}"
-           aria-describedby="url-aide{% if erreur %} url-erreur{% endif %}" {% if erreur %}aria-invalid="true"{% endif %}>
-  </div>
-  <button class="bouton bouton--primaire" type="submit">Lancer l'analyse</button>
-</form>
-<p>Pour évaluer un site selon le RGAA, il faut un échantillon de pages : <a href="/audits/nouveau">auditer plusieurs pages d'un site</a>.</p>
+<div class="choix-analyse">
+  <section class="carte-choix" aria-labelledby="titre-page">
+    <p class="carte-choix__surtitre">{{ icone("icon_document") }}<span class="vynt-tag">Rapide · 10 à 60 s</span></p>
+    <h2 id="titre-page">Une page</h2>
+    <p>Un rapport complet sur une page : constats à corriger, structure, contrastes, aide pour les vérifications à la main, puis grille d'évaluation des 106 critères.</p>
+    <form class="formulaire" method="post" action="/scans" novalidate>
+      <div class="vynt-field champ">
+        <label class="vynt-field__label champ__etiquette" for="url">Adresse de la page <span class="champ__obligatoire">(obligatoire)</span></label>
+        <p class="vynt-field__help champ__aide" id="url-aide">Exemple : https://exemple.fr/contact</p>
+        {% if erreur %}<p class="champ__erreur" id="url-erreur"><span class="visuellement-cache">Erreur : </span>{{ erreur }}</p>{% endif %}
+        <input class="vynt-field__input" type="text" inputmode="url" id="url" name="url" autocomplete="url" spellcheck="false"
+               aria-required="true" value="{{ saisie or '' }}"
+               aria-describedby="url-aide{% if erreur %} url-erreur{% endif %}" {% if erreur %}aria-invalid="true"{% endif %}>
+      </div>
+      <button class="vynt-button vynt-button--suivant" type="submit">Lancer l'analyse {{ icone("icon_suivant") }}</button>
+    </form>
+  </section>
+
+  <section class="carte-choix" aria-labelledby="titre-site">
+    <p class="carte-choix__surtitre">{{ icone("icon_grille") }}<span class="vynt-tag">Méthode RGAA · échantillon</span></p>
+    <h2 id="titre-site">Un site</h2>
+    <p>Le RGAA s'évalue sur un échantillon de pages. VYNT Acces vous les propose à partir de l'accueil, les analyse une à une et calcule le taux de conformité du site.</p>
+    <form class="formulaire" method="post" action="/audits/proposer" novalidate data-attente>
+      <div class="vynt-field champ">
+        <label class="vynt-field__label champ__etiquette" for="accueil">Adresse de la page d'accueil <span class="champ__obligatoire">(obligatoire)</span></label>
+        <p class="vynt-field__help champ__aide" id="accueil-aide">Exemple : https://exemple.fr. Vous choisirez ensuite les pages.</p>
+        <input class="vynt-field__input" type="text" inputmode="url" id="accueil" name="accueil" autocomplete="url" spellcheck="false"
+               aria-required="true" aria-describedby="accueil-aide">
+      </div>
+      <button class="vynt-button vynt-button--suivant" type="submit">Proposer les pages {{ icone("icon_suivant") }}</button>
+      <div class="attente" data-attente-message hidden>
+        <div class="attente__tete">
+          <span class="chargeur" aria-hidden="true"></span>
+          <div>
+            <p class="attente__titre" role="status" data-attente-annonce></p>
+            <p class="attente__explication">Chargement de l'accueil dans un navigateur, puis relevé de ses liens. Cela prend de 5 à 20 secondes.</p>
+          </div>
+        </div>
+      </div>
+    </form>
+    <p class="carte-choix__etapes"><a href="/audits/nouveau">Saisir les adresses à la main</a></p>
+  </section>
+</div>
 
 {% if recents %}
 <section class="section" aria-labelledby="titre-recents">
@@ -36,7 +67,7 @@
     </li>
     {% endfor %}
   </ul>
-  <p><a href="/historique">Voir tout l'historique</a></p>
+  <p><a class="vynt-link" href="/historique">{{ icone("icon_historique") }}Voir tout l'historique</a></p>
 </section>
 {% endif %}
 {% endblock %}

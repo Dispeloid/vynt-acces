@@ -1,20 +1,40 @@
-/* VYNT Acces : interface. Toutes les couleurs, espacements, rayons et tailles de texte viennent de
-   VYNT UI (vynt-ui/tokens.css). Les largeurs de mise en page sont en rem : VYNT UI n'a pas de token pour elles
-   (grille : contenu 1312, lecture 720). Vérifié par le lint de VYNT UI (aucune valeur en dur). */
+/* VYNT Acces : interface. Toutes les couleurs, espacements, rayons, traits et tailles de texte viennent de
+   VYNT UI (vynt-ui/tokens.css), les boutons, champs, messages, tags et liens de ses composants
+   (vynt-ui/components.css). Ce fichier assemble la page et ajoute ce que VYNT UI n'a pas encore :
+   indicateur d'étapes, cartes de choix, chargeur. Les largeurs de mise en page sont en rem.
+   Vérifié par les tests : aucune couleur ni taille en dur, chaque variable existe dans tokens.css. */
+
+/* Polices de VYNT UI, hébergées avec l'outil (aucun appel à un service externe). Licence SIL OFL 1.1. */
+@font-face { font-family: "IBM Plex Sans"; src: url("/static/polices/ibm-plex-sans-variable.woff2") format("woff2"); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/static/polices/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("/static/polices/fraunces-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 
 *, *::before, *::after { box-sizing: border-box; }
+
+/* Transitions douces : entre deux pages (navigateurs qui savent le faire), défilement vers les ancres.
+   Rien ne bouge quand la personne a demandé de réduire les animations. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: 0.18s ease both disparaitre; }
+  ::view-transition-new(root) { animation: 0.24s ease both apparaitre; }
+  html { scroll-behavior: smooth; }
+}
+@keyframes disparaitre { to { opacity: 0; } }
+@keyframes apparaitre { from { opacity: 0; transform: translateY(var(--spacing-100)); } }
+.entete { view-transition-name: entete; }
 
 body {
   margin: 0;
   background: var(--bg-primary);
   color: var(--text-primary);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family-body);
   font-size: var(--font-size-body);
-  line-height: 1.5;
+  line-height: var(--line-height-body);
 }
 
 h1, h2, h3, h4 { line-height: 1.2; margin: var(--spacing-400) 0 var(--spacing-200); }
-h1 { font-size: var(--font-size-h2); margin-top: var(--spacing-500); }
+h1, h2 { font-family: var(--font-family-heading); font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: var(--font-size-h2); margin-top: var(--spacing-400); }
 h2 { font-size: var(--font-size-h3); }
 h3 { font-size: var(--font-size-h4); }
 h4 { font-size: var(--font-size-body-large); }
@@ -22,13 +42,14 @@ p { margin: 0 0 var(--spacing-150); }
 ul, ol { padding-left: var(--spacing-300); }
 
 a { color: var(--link-default); text-decoration: underline; text-decoration-thickness: var(--stroke-default); text-underline-offset: 0.2em; }
-a:hover { color: var(--link-hover); text-decoration-thickness: var(--stroke-focus); }
+a:hover { color: var(--link-hover); text-decoration-thickness: var(--stroke-underline-hover); }
 :focus-visible { outline: var(--stroke-focus) solid var(--border-focus); outline-offset: var(--spacing-50); }
 main:focus, section:focus { outline: none; }
 
-code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: var(--font-size-body-small); overflow-wrap: anywhere; }
+code, pre { font-family: var(--font-family-code); font-size: var(--font-size-body-small); overflow-wrap: anywhere; }
 
 .conteneur { max-width: 82rem; margin-inline: auto; padding-inline: var(--spacing-300); }
+.icone { width: var(--status-icon-size); height: var(--status-icon-size); flex: none; color: currentColor; }
 
 /* Lien d'évitement : visible au focus */
 .evitement {
@@ -46,62 +67,93 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
 }
 
 /* En-tête et pied */
-.entete { background: var(--bg-secondary); border-bottom: var(--stroke-default) solid var(--border-subtle); }
+.entete { background: var(--bg-secondary); border-bottom: var(--stroke-default) solid var(--border-subtle); position: sticky; top: 0; z-index: 5; }
 .entete__ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-200); padding-block: var(--spacing-150); }
-.marque { display: inline-flex; align-items: center; gap: var(--spacing-100); font-weight: 700; font-size: var(--font-size-body-large); text-decoration: none; color: var(--text-primary); }
-.marque__disque { width: var(--spacing-200); height: var(--spacing-200); border-radius: 50%; background: var(--accent); }
-.menu { display: flex; flex-wrap: wrap; gap: var(--spacing-300); list-style: none; margin: 0; padding: 0; }
-.menu a[aria-current="page"] { font-weight: 700; text-decoration-thickness: var(--stroke-focus); }
+.marque { display: inline-flex; align-items: center; gap: var(--spacing-150); font-family: var(--font-family-heading); font-weight: 600; font-size: var(--font-size-body-large); text-decoration: none; color: var(--text-primary); }
+.marque:hover { color: var(--text-primary); }
+.marque__logo { width: var(--spacing-400); height: var(--spacing-400); }
+.menu { display: flex; flex-wrap: wrap; gap: var(--spacing-100); list-style: none; margin: 0; padding: 0; }
+.menu a { display: inline-flex; align-items: center; gap: var(--spacing-100); padding: var(--spacing-100) var(--spacing-150); border-radius: var(--border-radius-50); color: var(--text-secondary); text-decoration: none; }
+.menu a:hover { color: var(--text-primary); background: var(--bg-tertiary); }
+.menu a[aria-current="page"] { color: var(--text-primary); box-shadow: inset 0 calc(var(--stroke-focus) * -1) 0 var(--accent); }
 .pied { margin-top: var(--spacing-800); padding-block: var(--spacing-300); border-top: var(--stroke-default) solid var(--border-subtle); color: var(--text-secondary); font-size: var(--font-size-body-small); }
 
 /* Textes secondaires */
-.intro { font-size: var(--font-size-body-large); max-width: 45rem; }
+.intro { font-size: var(--font-size-body-large); max-width: 45rem; color: var(--text-secondary); }
 .meta, .note, .url { color: var(--text-secondary); }
 .url { overflow-wrap: anywhere; }
+.note { font-size: var(--font-size-body-small); max-width: 60rem; }
+.note a[hreflang] { display: inline-flex; align-items: center; min-block-size: var(--spacing-300); }
 
-/* Boutons (VYNT UI : primaire en accent, secondaire en contour) */
-.bouton {
-  display: inline-flex; align-items: center; gap: var(--spacing-100);
-  padding: var(--spacing-100) var(--spacing-200); border-radius: var(--border-radius-100);
-  border: var(--stroke-default) solid transparent; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
-}
-.bouton--primaire { background: var(--button-primary-bg); color: var(--button-primary-text); }
-.bouton--primaire:hover { background: var(--button-primary-bg-hover); color: var(--button-primary-text); }
-.bouton--primaire:active { background: var(--button-primary-bg-pressed); }
-.bouton--secondaire { background: var(--button-secondary-bg); color: var(--button-secondary-text); border-color: var(--button-secondary-border); }
-.bouton--secondaire:hover { background: var(--button-secondary-bg-hover); border-color: var(--button-secondary-border-hover); color: var(--button-secondary-text); }
-.bouton--secondaire:active { background: var(--button-secondary-bg-pressed); }
-.actions { display: flex; flex-wrap: wrap; gap: var(--spacing-150); margin-block: var(--spacing-300); }
+/* Boutons : composant VYNT UI (biseaux, focus, contraste élevé). Ici, seulement l'icône et une transition douce. */
+.vynt-button::after { transition: background-color 0.15s ease; }
+.vynt-button .icone { width: var(--status-icon-size); height: var(--status-icon-size); }
+.vynt-button--suivant .icone { transition: transform 0.15s ease; }
+.vynt-button--suivant:hover .icone { transform: translateX(var(--spacing-50)); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-150); margin-block: var(--spacing-300); }
 
-/* Formulaire */
-.formulaire { display: grid; gap: var(--spacing-300); justify-items: start; max-width: 45rem; margin-block: var(--spacing-400); }
-.champ { display: grid; gap: var(--spacing-75); width: 100%; }
-.champ__etiquette { font-weight: 600; }
-.champ__obligatoire, .champ__aide { color: var(--text-secondary); font-weight: 400; }
-.champ__aide { margin: 0; font-size: var(--font-size-body-small); }
-.champ__saisie {
-  width: 100%; font: inherit; color: var(--text-primary); background: var(--bg-secondary);
-  border: var(--stroke-default) solid var(--border-default); border-radius: var(--border-radius-100);
-  padding: var(--spacing-100) var(--spacing-150);
+/* Formulaire : champs du composant VYNT UI */
+.formulaire { display: grid; gap: var(--spacing-300); justify-items: start; max-width: 45rem; margin-block: var(--spacing-300); }
+.vynt-field { width: 100%; }
+.vynt-field__label { font-weight: 600; font-size: var(--font-size-body); }
+.champ__obligatoire { color: var(--text-secondary); font-weight: 400; font-size: var(--font-size-body-small); }
+.vynt-field__input { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+.champ__saisie--zone { resize: vertical; font-family: var(--font-family-code); font-size: var(--font-size-body-small); }
+.champ__erreur { margin: 0; color: var(--text-error); font-weight: 600; font-size: var(--font-size-body-small); }
+
+/* Indicateur d'étapes du parcours : numéro, libellé, état en texte (pas seulement en couleur) */
+.parcours { margin-block: var(--spacing-300) 0; }
+.parcours__liste { display: flex; flex-wrap: wrap; gap: var(--spacing-100) var(--spacing-50); list-style: none; padding: 0; margin: 0; counter-reset: etape; }
+.parcours__etape { display: flex; align-items: center; gap: var(--spacing-100); color: var(--text-secondary); font-size: var(--font-size-body-small); }
+.parcours__etape + .parcours__etape::before { content: ""; width: var(--spacing-300); height: var(--stroke-default); background: var(--border-default); margin-inline-end: var(--spacing-50); }
+.parcours__numero {
+  display: inline-grid; place-items: center; width: var(--spacing-400); height: var(--spacing-400); flex: none;
+  border-radius: 50%; border: var(--stroke-border) solid var(--border-default); font-family: var(--font-family-code);
 }
-.champ__saisie--zone { resize: vertical; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: var(--font-size-body-small); }
-.champ__saisie[aria-invalid="true"] { border-color: var(--status-error-border); border-width: var(--stroke-focus); }
-.champ__erreur {
-  margin: 0; padding: var(--spacing-75) var(--spacing-150); border-radius: var(--border-radius-50);
-  background: var(--status-error-bg); color: var(--status-error-text); font-weight: 600;
+.parcours__etape a { color: inherit; }
+.parcours__etape[data-etat="fait"] .parcours__numero { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success-text); }
+.parcours__etape[aria-current="step"] { color: var(--text-primary); font-weight: 600; }
+.parcours__etape[aria-current="step"] .parcours__numero { background: var(--accent); border-color: var(--accent); color: var(--text-on-accent); }
+.parcours__etape[data-etat="fait"] + .parcours__etape::before { background: var(--status-success-border); }
+
+/* Accueil : deux cartes de choix, une par type d'analyse */
+.choix-analyse { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--spacing-300); margin-block: var(--spacing-400); }
+.carte-choix {
+  display: flex; flex-direction: column; gap: var(--spacing-200);
+  background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-50);
+  padding: var(--spacing-400); transition: border-color 0.2s ease, transform 0.2s ease;
 }
+.carte-choix:focus-within, .carte-choix:hover { border-color: var(--border-default); }
+.carte-choix__surtitre { display: inline-flex; align-items: center; gap: var(--spacing-100); margin: 0; }
+.carte-choix h2 { margin: 0; }
+.carte-choix .formulaire { margin: auto 0 0; gap: var(--spacing-250); max-width: none; }
+.carte-choix__etapes { margin: 0; color: var(--text-secondary); font-size: var(--font-size-body-small); }
+@media (prefers-reduced-motion: no-preference) {
+  .carte-choix:hover { transform: translateY(calc(var(--spacing-50) * -1)); }
+}
+
+/* Panneau « étape suivante » en bas d'une page du parcours */
+.suite {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-200);
+  background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-left: var(--spacing-50) solid var(--accent);
+  border-radius: var(--border-radius-50); padding: var(--spacing-300); margin-block: var(--spacing-500);
+}
+.suite__texte { margin: 0; max-width: 40rem; }
+.suite__titre { display: block; font-weight: 700; font-size: var(--font-size-body-large); }
 
 /* Choix de l'échantillon */
-.groupe { border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-150); padding: var(--spacing-200) var(--spacing-250); margin: 0 0 var(--spacing-300); max-width: 60rem; }
+.groupe { border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-50); padding: var(--spacing-200) var(--spacing-300); margin: 0 0 var(--spacing-300); max-width: 60rem; background: var(--bg-secondary); }
 .groupe__titre { font-weight: 700; font-size: var(--font-size-body-large); padding-inline: var(--spacing-75); }
-.choix-liste { list-style: none; padding: 0; margin: 0 0 var(--spacing-150); }
-.choix { display: flex; gap: var(--spacing-150); align-items: flex-start; padding-block: var(--spacing-75); }
-.choix input { margin-top: var(--spacing-50); width: var(--spacing-250); height: var(--spacing-250); flex: none; accent-color: var(--accent); }
-.choix__detail { display: block; font-size: var(--font-size-body-small); }
-.choix--absent { color: var(--text-secondary); display: list-item; list-style: disc; margin-left: var(--spacing-300); }
+.cases-pages { list-style: none; padding: 0; margin: 0 0 var(--spacing-150); }
+.case-page { display: flex; gap: var(--spacing-150); align-items: flex-start; padding: var(--spacing-100); border-radius: var(--border-radius-50); }
+.case-page:has(input):hover { background: var(--bg-tertiary); }
+.case-page input { margin-top: var(--spacing-50); width: var(--spacing-250); height: var(--spacing-250); flex: none; accent-color: var(--accent); }
+.case-page label { cursor: pointer; }
+.case-page__detail { display: block; font-size: var(--font-size-body-small); }
+.case-page--absent { color: var(--text-secondary); display: list-item; list-style: disc; margin-left: var(--spacing-300); }
 
 /* Attente d'une analyse : chargeur, étape en cours, barre de progression et liste des étapes */
-.attente { background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-150); padding: var(--spacing-300); margin-block: var(--spacing-300); max-width: 60rem; }
+.attente { background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-50); padding: var(--spacing-300); margin-block: var(--spacing-300); max-width: 60rem; }
 .attente[hidden] { display: none; }
 .attente__tete { display: flex; gap: var(--spacing-250); align-items: flex-start; }
 .attente__titre { font-weight: 700; font-size: var(--font-size-body-large); margin-bottom: var(--spacing-75); }
@@ -130,19 +182,28 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
   .progression::-webkit-progress-value { transition: none; }
 }
 
-/* Messages d'état et pastilles : couleurs de statut, toujours doublées par un texte */
-.message { padding: var(--spacing-200) var(--spacing-250); border-radius: var(--border-radius-100); border-left: var(--spacing-50) solid; margin-block: var(--spacing-300); max-width: 60rem; }
+/* Messages d'état : composant VYNT UI, en grille pour accueillir un titre et plusieurs paragraphes.
+   L'icône de statut (une forme par statut) double la couleur ; le texte dit l'état. */
+.message { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: var(--spacing-150); row-gap: 0; margin-block: var(--spacing-300); max-width: 60rem; font-size: var(--font-size-body); line-height: var(--line-height-body); }
+.message > * { grid-column: 2; }
+.message::before {
+  content: ""; grid-column: 1; grid-row: 1 / span 6; width: var(--status-icon-size); height: var(--status-icon-size); margin-top: calc(var(--spacing-50) / 2);
+  background: var(--_border); -webkit-mask: var(--_icone) center / contain no-repeat; mask: var(--_icone) center / contain no-repeat;
+}
+.message--erreur { --_icone: url("/static/vynt-ui/icones/icon_erreur.svg"); }
+.message--alerte { --_icone: url("/static/vynt-ui/icones/icon_alerte.svg"); }
+.message--info { --_icone: url("/static/vynt-ui/icones/icon_information.svg"); }
+.message--succes { --_icone: url("/static/vynt-ui/icones/icon_valider.svg"); }
 .message p:last-child { margin-bottom: 0; }
 .message a, .message code { color: inherit; }
-.message__titre { font-size: var(--font-size-body-large); margin: 0 0 var(--spacing-100); }
-.message--erreur { background: var(--status-error-bg); color: var(--status-error-text); border-color: var(--status-error-border); }
-.message--alerte { background: var(--status-warning-bg); color: var(--status-warning-text); border-color: var(--status-warning-border); }
-.message--info { background: var(--status-info-bg); color: var(--status-info-text); border-color: var(--status-info-border); }
-.message--succes { background: var(--status-success-bg); color: var(--status-success-text); border-color: var(--status-success-border); }
+.message__titre { font-size: var(--font-size-body-large); font-family: var(--font-family-body); margin: 0 0 var(--spacing-100); }
+@media (forced-colors: active) { .message::before { background: CanvasText; } }
 
+/* Pastilles : forme du tag VYNT UI ; les couleurs de statut ne servent qu'aux résultats d'audit, toujours avec leur libellé */
 .pastille {
-  display: inline-block; padding: 0 var(--spacing-100); border-radius: var(--border-radius-500);
-  font-size: var(--font-size-body-small); font-weight: 600; border: var(--stroke-default) solid transparent; white-space: nowrap;
+  display: inline-flex; align-items: center; padding: var(--spacing-50) var(--spacing-150); border-radius: var(--border-radius-50);
+  font-family: var(--font-family-code); font-size: var(--font-size-label); line-height: var(--line-height-code-small);
+  border: var(--stroke-border) solid transparent; white-space: nowrap;
 }
 .pastille--neutre { background: var(--tag-bg); color: var(--tag-text); }
 .pastille--erreur { background: var(--status-error-bg); color: var(--status-error-text); border-color: var(--status-error-border); }
@@ -153,11 +214,11 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
 /* Sections du rapport */
 .section { margin-block: var(--spacing-500); }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--spacing-200); list-style: none; padding: 0; margin: 0 0 var(--spacing-200); }
-.carte { background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-150); padding: var(--spacing-250); }
+.carte { background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-50); padding: var(--spacing-300); }
 .carte__chiffre { font-size: var(--font-size-h2); font-weight: 700; line-height: 1; margin-bottom: var(--spacing-100); }
 .carte__libelle { font-weight: 600; }
 .carte__detail { color: var(--text-secondary); font-size: var(--font-size-body-small); margin: 0; }
-.sommaire { background: var(--bg-secondary); border-radius: var(--border-radius-150); padding: var(--spacing-100) var(--spacing-300) var(--spacing-200); }
+.sommaire { background: var(--bg-secondary); border: var(--stroke-default) solid var(--border-subtle); border-radius: var(--border-radius-50); padding: var(--spacing-100) var(--spacing-300) var(--spacing-200); }
 .sommaire h2 { font-size: var(--font-size-body-large); margin-top: var(--spacing-200); }
 
 .constat { border-top: var(--stroke-default) solid var(--border-subtle); padding-block: var(--spacing-300); }
@@ -170,7 +231,23 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
 .elements { list-style: none; padding: 0; }
 .elements > li { border-left: var(--stroke-focus) solid var(--border-subtle); padding: var(--spacing-100) var(--spacing-200); margin-block: var(--spacing-150); }
 
-.depliant > summary { cursor: pointer; font-weight: 600; padding-block: var(--spacing-100); }
+/* Dépliants : chevron VYNT UI qui pivote, contenu qui apparaît en fondu */
+.depliant > summary { cursor: pointer; font-weight: 600; padding-block: var(--spacing-150); list-style: none; display: flex; align-items: center; gap: var(--spacing-100); border-radius: var(--border-radius-50); }
+.depliant > summary::-webkit-details-marker { display: none; }
+.depliant > summary::before {
+  content: ""; flex: none; width: var(--status-icon-size); height: var(--status-icon-size); background: currentColor;
+  -webkit-mask: url("/static/vynt-ui/icones/icon_chevron_bas.svg") center / contain no-repeat; mask: url("/static/vynt-ui/icones/icon_chevron_bas.svg") center / contain no-repeat;
+  transform: rotate(-90deg); transition: transform 0.2s ease;
+}
+.depliant[open] > summary::before { transform: none; }
+.depliant > summary:hover { color: var(--link-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .depliant[open] > :not(summary) { animation: 0.22s ease both apparaitre; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depliant > summary::before, .vynt-button--suivant .icone, .vynt-field__input, .vynt-button::after, .carte-choix, .choix__option { transition: none; }
+}
+@media (forced-colors: active) { .depliant > summary::before { background: CanvasText; } }
 .theme { border-top: var(--stroke-default) solid var(--border-subtle); }
 .theme__nom { font-size: var(--font-size-body-large); }
 
@@ -211,8 +288,8 @@ code, pre { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; fon
 .choix { display: flex; flex-wrap: wrap; gap: var(--spacing-100); margin-block: var(--spacing-150); }
 .choix__option {
   display: inline-flex; align-items: center; gap: var(--spacing-75); cursor: pointer;
-  padding: var(--spacing-75) var(--spacing-150); border-radius: var(--border-radius-500);
-  border: var(--stroke-default) solid var(--border-default); background: var(--bg-secondary);
+  padding: var(--spacing-100) var(--spacing-200); border-radius: var(--border-radius-50);
+  border: var(--stroke-border) solid var(--border-default); background: var(--bg-secondary); transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 .choix__option input { margin: 0; accent-color: var(--text-primary); }
 .choix__option--conforme input { accent-color: var(--status-success-border); }

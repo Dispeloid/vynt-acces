@@ -1,24 +1,25 @@
 {% extends "base.html" %}
 {% from "_macros.html" import suivi_etapes %}
+{% block parcours %}{% if audit %}{{ parcours("site", "analyse", {"bilan": "/audits/" ~ audit.id}) }}{% else %}{{ parcours("page", "analyse", {"adresse": "/"}) }}{% endif %}{% endblock %}
 {% block contenu %}
 {% if etat.statut == "echec" %}
 <h1>L'analyse a échoué</h1>
 <p>Page : <span class="url">{{ etat.url }}</span></p>
 {% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
-<div class="message message--erreur">
+<div class="vynt-message vynt-message--error message message--erreur">
   <p>{{ etat.erreur or "Le scan a échoué." }}</p>
   {% if etape_echec %}<p>L'analyse s'est arrêtée pendant l'étape « {{ etape_echec }} ».</p>{% endif %}
 </div>
 {% if audit %}
 <form method="post" action="/scans/{{ etat.id }}/relancer" class="actions">
-  <button class="bouton bouton--primaire" type="submit">Relancer l'analyse</button>
-  <a class="bouton bouton--secondaire" href="/audits/{{ audit.id }}">Retour à l'audit</a>
+  <button class="vynt-button" type="submit">Relancer l'analyse</button>
+  <a class="vynt-button vynt-button--secondary" href="/audits/{{ audit.id }}">Retour à l'audit</a>
 </form>
 {% else %}
 <form method="post" action="/scans" class="actions">
   <input type="hidden" name="url" value="{{ etat.url }}">
-  <button class="bouton bouton--primaire" type="submit">Relancer l'analyse</button>
-  <a class="bouton bouton--secondaire" href="/">Analyser une autre page</a>
+  <button class="vynt-button" type="submit">Relancer l'analyse</button>
+  <a class="vynt-button vynt-button--secondary" href="/">Analyser une autre page</a>
 </form>
 {% endif %}
 {% else %}
@@ -26,7 +27,7 @@
 <p>Page : <span class="url">{{ etat.url }}</span></p>
 {% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 {% if etat.adresse_privee %}
-<div class="message message--info"><p>Cette adresse est sur un réseau local. C'est possible tant que l'outil reste en usage local.</p></div>
+<div class="vynt-message vynt-message--info message message--info"><p>Cette adresse est sur un réseau local. C'est possible tant que l'outil reste en usage local.</p></div>
 {% endif %}
 <div class="attente" data-suivi="/scans/{{ etat.id }}/etat" data-etape="{{ etape.cle if etape else '' }}">
   <div class="attente__tete">

@@ -1,19 +1,20 @@
 {% extends "base.html" %}
 {% from "_macros.html" import pastille %}
 {% macro confirmation(b) -%}
-<div class="message message--succes" id="confirmation" tabindex="-1" data-focus>
+<div class="vynt-message vynt-message--success message message--succes" id="confirmation" tabindex="-1" data-focus>
   <p>Grille enregistrée : {{ b.evalues }} critère(s) évalué(s) sur {{ b.criteres_total }}.</p>
 </div>
 {%- endmacro %}
 {% set cp = bilan.compte %}
+{% block parcours %}{% if audit %}{{ parcours("site", "evaluation", {"bilan": "/audits/" ~ audit.id}) }}{% else %}{{ parcours("page", "evaluation", {"adresse": "/", "rapport": "/scans/" ~ etat.id}) }}{% endif %}{% endblock %}
 {% block contenu %}
 <h1>Grille d'évaluation RGAA</h1>
 <p class="url">{{ r.page.url_finale or etat.url }}</p>
 <p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }}{% if bilan.evalues %} · Grille modifiée le {{ reponses_modifiees_le | date_locale }}{% endif %}</p>
 {% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 <div class="actions">
-  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}">Retour au rapport</a>
-  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport et la grille (JSON)</a>
+  <a class="vynt-button vynt-button--secondary" href="/scans/{{ etat.id }}">Retour au rapport</a>
+  <a class="vynt-button vynt-button--secondary" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport et la grille (JSON)</a>
 </div>
 
 {% if enregistre and not ouvert %}{{ confirmation(bilan) }}{% endif %}
@@ -39,11 +40,11 @@
   <h2 id="titre-criteres">Critères par thématique</h2>
   <p>Pour chaque critère, choisissez une réponse et ajoutez une note si besoin. La méthode et la matière de chaque critère sont dans le rapport.</p>
   {% if a_cocher %}
-  <div class="message message--info">
+  <div class="vynt-message vynt-message--info message message--info">
     <p>{{ a_cocher | length }} suggestion(s) cochée(s), pas encore enregistrée(s). Relisez-les dans chaque thématique, puis enregistrez.</p>
   </div>
   {% elif sugg_restantes %}
-  <div class="message message--info">
+  <div class="vynt-message vynt-message--info message message--info">
     <p>L'outil propose une réponse pour {{ sugg_restantes }} critère(s) pas encore évalué(s) : « non conforme » quand axe-core a trouvé une erreur, « non applicable » quand la page ne contient pas l'élément concerné. Il ne propose jamais « conforme ».</p>
     <p><a href="/scans/{{ etat.id }}/grille?suggestions=1">Cocher les {{ sugg_restantes }} suggestion(s)</a>. Rien n'est enregistré avant que vous cliquiez sur « Enregistrer la grille ».</p>
   </div>
@@ -77,17 +78,26 @@
           <label class="choix__option choix__option--{{ v }}"><input type="radio" name="statut-{{ c.numero }}" value="{{ v }}"{% if choisi == v %} checked{% endif %}> {{ lib }}</label>
           {% endfor %}
         </div>
-        <div class="champ verdict__note">
-          <label class="champ__etiquette" for="note-{{ cle }}">Note<span class="visuellement-cache"> sur le critère {{ c.numero }}</span> <span class="champ__obligatoire">(facultative)</span></label>
-          <textarea class="champ__saisie" id="note-{{ cle }}" name="note-{{ c.numero }}" rows="2" maxlength="{{ NOTE_MAX }}">{{ rep.note or "" }}</textarea>
+        <div class="vynt-field champ verdict__note">
+          <label class="vynt-field__label champ__etiquette" for="note-{{ cle }}">Note<span class="visuellement-cache"> sur le critère {{ c.numero }}</span> <span class="champ__obligatoire">(facultative)</span></label>
+          <textarea class="vynt-field__input" id="note-{{ cle }}" name="note-{{ c.numero }}" rows="2" maxlength="{{ NOTE_MAX }}">{{ rep.note or "" }}</textarea>
         </div>
         <p class="verdict__liens"><a href="/scans/{{ etat.id }}#critere-{{ c.numero }}">Méthode et matière dans le rapport<span class="visuellement-cache"> pour le critère {{ c.numero }}</span></a> · <a href="{{ c.lien }}">Fiche du critère {{ c.numero }} sur le site du RGAA</a></p>
       </fieldset>
       {% endfor %}
-      <p class="verdict__enregistrer"><button class="bouton bouton--primaire" type="submit" name="retour" value="{{ i }}">Enregistrer la grille</button></p>
+      <p class="verdict__enregistrer"><button class="vynt-button" type="submit" name="retour" value="{{ i }}">Enregistrer la grille</button></p>
     </details>
     {% endfor %}
-    <p class="actions"><button class="bouton bouton--primaire" type="submit">Enregistrer la grille</button></p>
+    <p class="actions"><button class="vynt-button" type="submit">Enregistrer la grille</button></p>
   </form>
 </section>
+{% from "_macros.html" import icone %}
+<aside class="suite" aria-labelledby="titre-suite">
+  <p class="suite__texte"><span class="suite__titre" id="titre-suite">{% if audit %}Et ensuite ?{% else %}Terminé ?{% endif %}</span>
+  {% if audit %}Évaluez les autres pages de l'échantillon : le taux du site se met à jour à chaque grille enregistrée.{% else %}Exportez le rapport et la grille, ou revenez au rapport pour la méthode et la matière de chaque critère.{% endif %}</p>
+  <div class="actions">
+    <a class="vynt-button vynt-button--secondary" href="/scans/{{ etat.id }}">{{ icone("icon_retour") }}Rapport de la page</a>
+    {% if audit %}<a class="vynt-button vynt-button--suivant" href="/audits/{{ audit.id }}">Bilan du site {{ icone("icon_suivant") }}</a>{% else %}<a class="vynt-button" href="/scans/{{ etat.id }}/rapport.json" download>{{ icone("icon_telecharger") }}Exporter (JSON)</a>{% endif %}
+  </div>
+</aside>
 {% endblock %}

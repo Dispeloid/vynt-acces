@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import pastille, priorite, statut_scan %}
+{% block parcours %}{{ parcours("site", "analyse" if av.statut in ("en_attente", "en_cours") else "bilan") }}{% endblock %}
 {% block contenu %}
 <h1>Audit de site : {{ audit.nom or audit.site }}</h1>
 <p class="meta">{{ av.total }} page(s) · Lancé le {{ audit.cree_le | date_locale }}</p>
 <div class="actions">
-  {% if av.statut in ("termine", "echec") %}<a class="bouton bouton--secondaire" href="/audits/{{ audit.id }}/rapport.json" download>Exporter l'audit (JSON)</a>{% endif %}
-  <a class="bouton bouton--secondaire" href="/audits/nouveau">Nouvel audit</a>
+  {% if av.statut in ("termine", "echec") %}<a class="vynt-button vynt-button--secondary" href="/audits/{{ audit.id }}/rapport.json" download>Exporter l'audit (JSON)</a>{% endif %}
+  <a class="vynt-button vynt-button--secondary" href="/audits/nouveau">Nouvel audit</a>
 </div>
 
 {% if av.statut in ("en_attente", "en_cours") %}
@@ -24,7 +25,7 @@
   <p class="meta">Le tableau et le bilan se complètent à chaque page terminée.</p>
 </div>
 {% elif av.echecs %}
-<div class="message message--alerte"><p>{{ av.echecs }} page(s) sur {{ av.total }} n'ont pas pu être analysées : elles sont hors du bilan. Ouvrez-les pour relancer l'analyse.</p></div>
+<div class="vynt-message vynt-message--warning message message--alerte"><p>{{ av.echecs }} page(s) sur {{ av.total }} n'ont pas pu être analysées : elles sont hors du bilan. Ouvrez-les pour relancer l'analyse.</p></div>
 {% endif %}
 
 <section class="section" aria-labelledby="titre-bilan">
@@ -52,6 +53,17 @@
   <p>Le bilan s'affichera quand une première page aura été analysée.</p>
   {% endif %}
 </section>
+
+{% if av.statut in ("termine", "echec") and bilan %}
+{% set a_evaluer = v.lignes | selectattr("bilan") | rejectattr("bilan.evalues") | list %}
+{% from "_macros.html" import icone %}
+<aside class="suite" aria-labelledby="titre-suite">
+  <p class="suite__texte"><span class="suite__titre" id="titre-suite">Étape suivante : l'évaluation des pages</span>
+  {% if a_evaluer %}{{ a_evaluer | length }} page(s) sans grille commencée. Le taux du site se calcule à partir des grilles de chaque page.{% else %}Chaque page a une grille commencée. Complétez-les pour un taux définitif.{% endif %}</p>
+  {% set cible = (a_evaluer or (v.lignes | selectattr("bilan") | list))[0] %}
+  <div class="actions"><a class="vynt-button vynt-button--suivant" href="/scans/{{ cible.id }}/grille">Évaluer la page {{ numeros_ligne[cible.id] }} {{ icone("icon_suivant") }}</a></div>
+</aside>
+{% endif %}
 
 <section class="section" aria-labelledby="titre-pages">
   <h2 id="titre-pages">Pages de l'échantillon</h2>

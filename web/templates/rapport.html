@@ -2,16 +2,17 @@
 {% from "_macros.html" import pastille, priorite %}
 {% set syn = r.synthese %}
 {% set m = r.aide_manuelle %}
+{% block parcours %}{% if audit %}{{ parcours("site", "bilan", {"bilan": "/audits/" ~ audit.id, "evaluation": "/scans/" ~ etat.id ~ "/grille"}) }}{% else %}{{ parcours("page", "rapport", {"adresse": "/", "evaluation": "/scans/" ~ etat.id ~ "/grille"}) }}{% endif %}{% endblock %}
 {% block contenu %}
 <h1>Rapport d'accessibilité</h1>
 <p class="url">{{ r.page.url_finale or etat.url }}</p>
 <p class="meta">{% if r.page.titre %}« {{ r.page.titre }} » · {% endif %}Analysé le {{ r.genere_le | date_locale }} · {{ r.outil.nom }} {{ r.outil.version }}</p>
 {% if audit %}<p class="meta">Page de l'<a href="/audits/{{ audit.id }}">audit de site {{ audit.nom or audit.site }}</a></p>{% endif %}
 <div class="actions">
-  {% if couverture %}<a class="bouton bouton--primaire" href="/scans/{{ etat.id }}/grille">{% if bilan.evalues %}Reprendre la grille d'évaluation{% else %}Évaluer les 106 critères{% endif %}</a>{% endif %}
-  <a class="bouton bouton--secondaire" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport (JSON)</a>
-  {% if m and m.captures and m.captures.page %}<a class="bouton bouton--secondaire" href="{{ base_fichiers }}{{ m.captures.page }}">Voir la capture de la page</a>{% endif %}
-  <a class="bouton bouton--secondaire" href="/">Nouvelle analyse</a>
+  {% if couverture %}<a class="vynt-button" href="/scans/{{ etat.id }}/grille">{% if bilan.evalues %}Reprendre la grille d'évaluation{% else %}Évaluer les 106 critères{% endif %}</a>{% endif %}
+  <a class="vynt-button vynt-button--secondary" href="/scans/{{ etat.id }}/rapport.json" download>Exporter le rapport (JSON)</a>
+  {% if m and m.captures and m.captures.page %}<a class="vynt-button vynt-button--secondary" href="{{ base_fichiers }}{{ m.captures.page }}">Voir la capture de la page</a>{% endif %}
+  <a class="vynt-button vynt-button--secondary" href="/">Nouvelle analyse</a>
 </div>
 
 <section class="section" aria-labelledby="titre-synthese">
@@ -187,7 +188,7 @@
   {% if m.clavier %}{% set cl = m.clavier %}
   <h3>Parcours au clavier (10.7, 12.8, 12.9)</h3>
   <p>{{ cl.arrets | length }} arrêt(s) avec la touche Tab{% if cl.limite_atteinte %} (limite atteinte, la suite n'est pas parcourue){% endif %}. Pour chaque arrêt, l'écran avec le focus, puis sans. Si rien ne change, le focus ne se voit probablement pas.</p>
-  {% if cl.piege_probable %}<div class="message message--alerte"><p>Le focus reste bloqué sur <code>{{ cl.piege_probable }}</code> : piège au clavier possible (12.9).</p></div>{% endif %}
+  {% if cl.piege_probable %}<div class="vynt-message vynt-message--warning message message--alerte"><p>Le focus reste bloqué sur <code>{{ cl.piege_probable }}</code> : piège au clavier possible (12.9).</p></div>{% endif %}
   <ol class="arrets">
     {% for a in cl.arrets %}
     <li class="arret">
@@ -270,6 +271,16 @@
   {% endif %}
 </section>
 {% endif %}
+
+{% from "_macros.html" import icone %}
+<aside class="suite" aria-labelledby="titre-suite">
+  <p class="suite__texte"><span class="suite__titre" id="titre-suite">Étape suivante : l'évaluation</span>
+  {% if bilan.evalues %}{{ bilan.evalues }} critère(s) évalué(s) sur {{ bilan.criteres_total }}. Reprenez la grille là où vous l'avez laissée.{% else %}Pour chacun des 106 critères, indiquez conforme, non conforme ou non applicable. L'outil vous propose déjà des réponses à valider.{% endif %}</p>
+  <div class="actions">
+    {% if audit %}<a class="vynt-button vynt-button--secondary" href="/audits/{{ audit.id }}">{{ icone("icon_retour") }}Bilan du site</a>{% endif %}
+    {% if couverture %}<a class="vynt-button vynt-button--suivant" href="/scans/{{ etat.id }}/grille">{% if bilan.evalues %}Reprendre la grille{% else %}Évaluer les critères{% endif %} {{ icone("icon_suivant") }}</a>{% endif %}
+  </div>
+</aside>
 
 <section class="section" id="limites" aria-labelledby="titre-limites" tabindex="-1">
   <h2 id="titre-limites">Limites</h2>
