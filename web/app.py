@@ -149,7 +149,9 @@ def voir(request: Request, scan_id: str):
     etat = _etat_ou_404(scan_id)
     if etat["statut"] != "termine":
         titre = {"en_attente": "Analyse en attente", "en_cours": "Analyse en cours", "echec": "Analyse échouée"}[etat["statut"]]
-        return _page(request, "en_cours.html", titre_page=titre, etat=etat, audit=_audit_de(etat))
+        return _page(request, "en_cours.html", titre_page=titre, etat=etat, audit=_audit_de(etat),
+                     etape=scans.etape(etat), ETAPES=scans.audit_pages.ETAPES,
+                     etape_echec=next((e[1] for e in scans.audit_pages.ETAPES if e[0] == etat.get("etape_echec")), None))
     r = scans.lire_rapport(scan_id)
     return _page(request, "rapport.html", titre_page=f"Rapport : {etat.get('titre') or etat['url']}", etat=etat, r=r,
                  audit=_audit_de(etat),
@@ -176,7 +178,8 @@ def relancer(scan_id: str):
 @app.get("/scans/{scan_id}/etat")
 def etat(scan_id: str):
     e = _etat_ou_404(scan_id)
-    return {"statut": e["statut"], "libelle": STATUT_SCAN[e["statut"]], "erreur": e.get("erreur")}
+    return {"statut": e["statut"], "libelle": STATUT_SCAN[e["statut"]], "erreur": e.get("erreur"),
+            "etape": scans.etape(e), "debut": e.get("debut") if e["statut"] == "en_cours" else None}
 
 
 @app.get("/scans/{scan_id}/grille", response_class=HTMLResponse)
@@ -286,13 +289,15 @@ def voir_audit(request: Request, audit_id: str):
     numeros_ligne = {ligne["id"]: i for i, ligne in enumerate(v["lignes"], start=1)}
     return _page(request, "audit.html", titre_page=f"Audit de site : {audit.get('nom') or audit['site']}",
                  audit=audit, v=v, av=v["avancement"], bilan=v["bilan"], couverture=couverture,
+                 en_cours=audits.page_en_cours(audits.etats_pages(audit)),
                  numeros_ligne=numeros_ligne, statuts_site=v["statuts_site"], STATUT_GRILLE_SITE=STATUT_GRILLE_SITE)
 
 
 @app.get("/audits/{audit_id}/etat")
 def etat_audit(audit_id: str):
-    av = audits.avancement(audits.etats_pages(_audit_ou_404(audit_id)))
-    return {**av, "libelle": STATUT_SCAN[av["statut"]]}
+    etats = audits.etats_pages(_audit_ou_404(audit_id))
+    av = audits.avancement(etats)
+    return {**av, "libelle": STATUT_SCAN[av["statut"]], "en_cours": audits.page_en_cours(etats)}
 
 
 @app.get("/audits/{audit_id}/rapport.json")

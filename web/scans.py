@@ -144,9 +144,12 @@ def lister() -> list[dict]:
 
 # --- Exécution ---------------------------------------------------------------------------------
 
-def analyser(url: str, dossier: Path) -> dict:
-    """Scan complet d'une URL : axe, structure, vocalisation, matière et captures. Renvoie le rapport."""
-    axe, info, structure, manuel = audit_pages.scan_live(url, dossier)
+def analyser(url: str, dossier: Path, progres=None) -> dict:
+    """Scan complet d'une URL : axe, structure, vocalisation, matière et captures. Renvoie le rapport.
+    progres(cle, detail=None) : étape en cours (audit_pages.ETAPES)."""
+    progres = progres or (lambda cle, detail=None: None)
+    axe, info, structure, manuel = audit_pages.scan_live(url, dossier, progres=progres)
+    progres("rapport")
     rapport = audit_pages.build_report(axe, info, structure=structure, manuel=manuel)
     (dossier / RAPPORT).write_text(json.dumps(rapport, ensure_ascii=False, indent=2), encoding="utf-8")
     return rapport
@@ -159,6 +162,29 @@ _ouvrier: threading.Thread | None = None
 moteur = analyser
 
 
+def etape(etat: dict) -> dict | None:
+    """Étape en cours d'un scan, pour l'affichage : {cle, numero, total, libelle, explication, detail}, ou None."""
+    cle = etat.get("etape")
+    if etat.get("statut") != "en_cours" or cle not in audit_pages.CLES_ETAPES:
+        return None
+    n = audit_pages.CLES_ETAPES.index(cle)
+    _cle, libelle, explication = audit_pages.ETAPES[n]
+    return {"cle": cle, "numero": n + 1, "total": len(audit_pages.ETAPES), "libelle": libelle,
+            "explication": explication, "detail": etat.get("etape_detail") or ""}
+
+
+def _suivi(etat: dict):
+    """Fonction progres() d'un scan : enregistre l'étape en cours dans etat.json, lu par la page d'attente."""
+    def progres(cle: str, detail: str | None = None) -> None:
+        if cle == etat.get("etape") and (detail or "") == etat.get("etape_detail", ""):
+            return
+        if cle != etat.get("etape"):
+            etat["etape_depuis"] = _maintenant()
+        etat.update(etape=cle, etape_detail=detail or "")
+        _ecrire_etat(etat)
+    return progres
+
+
 def _travailler() -> None:
     while True:
         scan_id = _file.get()
@@ -166,12 +192,17 @@ def _travailler() -> None:
             etat = lire_etat(scan_id)
             etat.update(statut="en_cours", debut=_maintenant())
             _ecrire_etat(etat)
-            rapport = moteur(etat["url"], _dossier(scan_id))
+            rapport = moteur(etat["url"], _dossier(scan_id), _suivi(etat))
             syn = rapport["synthese"]
+            for k in ("etape", "etape_detail", "etape_depuis"):
+                etat.pop(k, None)
             etat.update(statut="termine", fin=_maintenant(), titre=rapport.get("page", {}).get("titre", ""),
                         constats=syn["constats"], p1=syn["par_priorite"]["P1"])
         except Exception as e:  # le scan échoue, l'appli continue
             etat = {**lire_etat(scan_id), "statut": "echec", "fin": _maintenant(), "erreur": _message_erreur(e)}
+            etat["etape_echec"] = etat.pop("etape", None)  # étape où l'analyse s'est arrêtée, pour le message
+            for k in ("etape_detail", "etape_depuis"):
+                etat.pop(k, None)
         _ecrire_etat(etat)
         _file.task_done()
 
@@ -242,7 +273,7 @@ def relancer(scan_id: str) -> dict:
         raise UrlRefusee("Seule une analyse échouée peut être relancée.")
     if _file.qsize() >= FILE_MAX:
         raise UrlRefusee("Trop de scans en attente : réessayez dans une minute.")
-    etat = {k: v for k, v in etat.items() if k not in ("erreur", "fin", "debut")}
+    etat = {k: v for k, v in etat.items() if k not in ("erreur", "fin", "debut", "etape_echec")}
     etat.update(statut="en_attente", cree_le=_maintenant())
     _ecrire_etat(etat)
     _file.put(scan_id)

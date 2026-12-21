@@ -456,8 +456,26 @@ def _count(items, key):
         out[it[key]] = out.get(it[key], 0) + 1
     return out
 
-def scan_live(url, out_dir, timeout_ms=30000):
-    """Scan en direct. Nécessite playwright (pip install playwright ; playwright install chromium)."""
+# Étapes d'un scan, dans l'ordre : affichées pendant l'analyse (appli web) et en ligne de commande.
+# (clé, libellé, ce que fait l'outil pendant ce temps)
+ETAPES = [
+    ("navigateur", "Démarrage du navigateur", "Lancement de Chromium, sans affichage, avec une fenêtre de 1440 × 1000 pixels."),
+    ("chargement", "Chargement de la page", "Ouverture de l'adresse, puis attente de la fin du chargement et des scripts de la page."),
+    ("axe", "Tests automatiques", "axe-core passe la page au crible : contrastes, images, liens, formulaires, ARIA, langue, titres…"),
+    ("structure", "Structure et vocalisation", "Relevé des titres et des zones de la page, puis du rôle et du nom accessible de chaque élément en échec."),
+    ("capture", "Capture de la page", "Capture de la page entière, pour le rapport."),
+    ("matiere", "Matière pour les vérifications à la main", "Relevé des images et de leurs alternatives, des liens et des champs de formulaire."),
+    ("clavier", "Parcours au clavier", "Touche Tab, arrêt par arrêt : une capture avec le focus, une sans, pour repérer un focus invisible."),
+    ("affichages", "Zoom, petit écran et sans CSS", "Captures à 200 %, à 320 pixels de large, avec des espacements de texte augmentés, puis sans feuille de style."),
+    ("rapport", "Rédaction du rapport", "Traduction des résultats en constats RGAA, couverture des 106 critères et consignes de correction."),
+]
+CLES_ETAPES = [e[0] for e in ETAPES]
+
+
+def scan_live(url, out_dir, timeout_ms=30000, progres=None):
+    """Scan en direct. Nécessite playwright (pip install playwright ; playwright install chromium).
+    progres(cle, detail=None) est appelé au début de chaque étape de ETAPES (detail : précision en cours d'étape)."""
+    progres = progres or (lambda cle, detail=None: None)
     from playwright.sync_api import sync_playwright
     axe_src = (ROOT / "vendor" / "axe.min.js")
     if not axe_src.exists():
@@ -467,6 +485,7 @@ def scan_live(url, out_dir, timeout_ms=30000):
     proteger = reseau.blocage_actif()
     if proteger and (ip := reseau.url_interdite(url)):
         raise reseau.AdresseInterdite(reseau.message(ip))
+    progres("navigateur")
     with sync_playwright() as p:
         # VYNT_CHROMIUM : chemin d'un Chromium déjà installé (image Docker, environnement sans « playwright install »)
         browser = p.chromium.launch(headless=True, executable_path=os.environ.get("VYNT_CHROMIUM") or None)
@@ -479,6 +498,7 @@ def scan_live(url, out_dir, timeout_ms=30000):
         garde = reseau.Garde(contexte) if proteger else None
         verifier = garde.verifier if garde else (lambda: None)
         page = contexte.new_page()
+        progres("chargement")
         try:
             resp = page.goto(url, wait_until="load", timeout=timeout_ms)
         except Exception:
@@ -486,18 +506,22 @@ def scan_live(url, out_dir, timeout_ms=30000):
             raise
         page.wait_for_timeout(1500)
         verifier()
+        progres("axe")
         page.add_script_tag(path=str(axe_src))
         axe = page.evaluate(f"async () => await axe.run(document, {AXE_OPTIONS_JS})")
+        progres("structure")
         selecteurs = selecteurs_a_rattacher(axe)
         structure = page.evaluate(STRUCTURE_JS.read_text(encoding="utf-8"), selecteurs)
         structure["vocalisation"] = vocaliser(page, [s for s in selecteurs if s in _selecteurs_constats(axe)])
         info = {"url_demandee": url, "url_finale": page.url, "titre": page.title(),
                 "statut_http": resp.status if resp else None}
         out_dir.mkdir(parents=True, exist_ok=True)
+        progres("capture")
         page.screenshot(path=str(out_dir / "capture.png"), full_page=True)
         # Matière pour les vérifications à la main, puis captures (qui modifient la page : en dernier)
+        progres("matiere")
         manuel = aide_manuelle.collecter(page)
-        manuel.update(aide_manuelle.capturer(page, out_dir))
+        manuel.update(aide_manuelle.capturer(page, out_dir, progres))
         verifier()  # une redirection tardive vers le réseau local annule tout, avant l'écriture des résultats
         (out_dir / "manuel.json").write_text(json.dumps(manuel, ensure_ascii=False, indent=1), encoding="utf-8")
         # Résultat brut d'axe, conservé pour rejouer l'audit sans navigateur (--axe-json)
@@ -535,7 +559,11 @@ def main(argv=None):
         if manuel:
             _rebaser_captures(manuel, Path(a.manuel).parent, out)
     elif a.url:
-        axe, info, structure, manuel = scan_live(a.url, out)
+        def afficher(cle, detail=None):
+            if detail is None:  # une ligne par étape, pas par arrêt du parcours clavier
+                n = CLES_ETAPES.index(cle) + 1
+                print(f"[{n}/{len(ETAPES)}] {ETAPES[n - 1][1]}", file=sys.stderr)
+        axe, info, structure, manuel = scan_live(a.url, out, progres=afficher)
     else:
         ap.error("Indiquer une URL ou --axe-json")
     report = build_report(axe, info, structure=structure, manuel=manuel)

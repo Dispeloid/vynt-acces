@@ -9,8 +9,19 @@
 </div>
 
 {% if av.statut in ("en_attente", "en_cours") %}
-<div class="message message--info" data-suivi="/audits/{{ audit.id }}/etat" data-faites="{{ av.faites }}">
-  <p role="status" id="statut-scan">{{ av.faites }} page(s) analysée(s) sur {{ av.total }}. Les pages sont analysées l'une après l'autre.</p>
+<div class="attente" data-suivi="/audits/{{ audit.id }}/etat" data-faites="{{ av.faites }}" data-etape="{{ en_cours.etape.cle if en_cours and en_cours.etape else '' }}">
+  <div class="attente__tete">
+    <span class="chargeur" aria-hidden="true"></span>
+    <div>
+      <p class="attente__titre" role="status" id="statut-scan">{{ av.faites }} page(s) analysée(s) sur {{ av.total }}</p>
+      <p class="attente__explication" id="page-en-cours">{% if en_cours %}Page {{ en_cours.numero }} en cours : <span class="url">{{ en_cours.url }}</span>{% else %}Les pages sont analysées l'une après l'autre, de 10 à 60 secondes chacune.{% endif %}</p>
+      <p class="attente__detail" id="etape-page">{% if en_cours and en_cours.etape %}Étape {{ en_cours.etape.numero }} sur {{ en_cours.etape.total }} : {{ en_cours.etape.libelle }}. {{ en_cours.etape.explication }}{% endif %}</p>
+    </div>
+  </div>
+  {% set fraction = ((en_cours.etape.numero - 0.5) / en_cours.etape.total) if en_cours and en_cours.etape else 0 %}
+  <label class="visuellement-cache" for="progression">Avancement de l'audit</label>
+  <progress class="progression" id="progression" max="{{ av.total }}" value="{{ av.faites + fraction }}">{{ av.faites }} sur {{ av.total }}</progress>
+  <p class="meta">Le tableau et le bilan se complètent à chaque page terminée.</p>
 </div>
 {% elif av.echecs %}
 <div class="message message--alerte"><p>{{ av.echecs }} page(s) sur {{ av.total }} n'ont pas pu être analysées : elles sont hors du bilan. Ouvrez-les pour relancer l'analyse.</p></div>

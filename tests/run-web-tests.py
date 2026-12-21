@@ -24,7 +24,7 @@ PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000"
                     "1f15c4890000000d49444154789c6360000002000154a24f5d0000000049454e44ae426082")
 
 
-def faux_moteur(url, dossier):
+def faux_moteur(url, dossier, progres=None):
     axe = json.loads((ROOT / "tests" / "axe-fixture-manuel.json").read_text(encoding="utf-8"))
     manuel = json.loads((ROOT / "tests" / "manuel-fixture.json").read_text(encoding="utf-8"))
     for a in manuel["clavier"]["arrets"]:
@@ -39,12 +39,15 @@ def faux_moteur(url, dossier):
     return rapport
 
 
-def moteur_sans_navigateur(url, dossier):
+def moteur_sans_navigateur(url, dossier, progres=None):
     raise RuntimeError("BrowserType.launch: Executable doesn't exist at C:\\Users\\x\\ms-playwright\\chrome-headless-shell.exe\n"
                        "Looks like Playwright was just installed or updated. Please run: playwright install")
 
 
-def moteur_en_panne(url, dossier):
+def moteur_en_panne(url, dossier, progres=None):
+    if progres:
+        progres("navigateur")
+        progres("chargement")
     raise RuntimeError("Page.goto: net::ERR_NAME_NOT_RESOLVED at " + url)
 
 
@@ -262,6 +265,30 @@ def main():
         assert client.get(f"/scans/{id_echec}/grille").status_code == 404
         assert client.post(f"/scans/{id_echec}/grille", data={"statut-1.1": "conforme"}).status_code == 404
 
+        assert "L'analyse s'est arrêtée pendant l'étape « Chargement de la page »." in page
+
+        # Analyse en cours : étape, explication, liste des 9 étapes, barre de progression, sans recharger la page
+        id_cours = "20261221-100000-cafe01"
+        scans._ecrire_etat({"id": id_cours, "url": "https://exemple.fr/long", "statut": "en_cours",
+                            "cree_le": "2026-12-21T10:00:00+00:00", "debut": "2026-12-21T10:00:01+00:00"})
+        progres = scans._suivi(scans.lire_etat(id_cours))
+        progres("axe")
+        page = html.unescape(client.get(f"/scans/{id_cours}").text)
+        assert 'role="status" id="statut-scan">Étape 3 sur 9 : Tests automatiques</p>' in page
+        assert "axe-core passe la page au crible" in page and page.count('class="etape"') == 9
+        assert 'data-cle="axe" data-etat="en-cours" aria-current="step"' in page and 'data-cle="chargement" data-etat="fait"' in page
+        assert 'value="2.5"' in page and 'data-depuis="2026-12-21T10:00:01+00:00"' in page and 'aria-hidden="true"></span>' in page
+        progres("clavier", "Arrêt 5 sur 40 au plus.")
+        e = client.get(f"/scans/{id_cours}/etat").json()
+        assert e["etape"]["numero"] == 7 and e["etape"]["libelle"] == "Parcours au clavier" and e["etape"]["detail"] == "Arrêt 5 sur 40 au plus."
+        assert e["debut"] == "2026-12-21T10:00:01+00:00"
+        assert scans.lire_etat(id_cours)["etape_depuis"], "heure de début de l'étape enregistrée"
+        assert scans.etape({"statut": "termine", "etape": "axe"}) is None and scans.etape({"statut": "en_cours"}) is None
+        assert [c for c, _l, _e in audit_pages.ETAPES][-1] == "rapport"
+        page = html.unescape(client.get("/").text)
+        assert "data-suivi" not in page
+        scans._ecrire_etat({**scans.lire_etat(id_cours), "statut": "echec", "erreur": "Arrêt pour le test."})
+
         # Chromium de Playwright absent (après un pip install) : le message donne la commande à lancer
         scans.moteur = moteur_sans_navigateur
         r = client.post("/scans", data={"url": "https://exemple.fr"}, follow_redirects=False)
@@ -271,7 +298,7 @@ def main():
 
         # Historique et accueil
         page = client.get("/historique").text
-        assert page.count("<tr>") == 1 + 4, "en-tête + 4 analyses"
+        assert page.count("<tr>") == 1 + 5, "en-tête + 5 analyses"
         assert 'aria-current="page"' in page
         assert client.get("/sante").text == "ok"
 
@@ -300,9 +327,9 @@ def main():
         assert not audits.lister(), "proposer ne lance rien"
 
         # Audit multi-pages : trois pages du même site, dont une en échec
-        def moteur_mixte(url, dossier):
+        def moteur_mixte(url, dossier, progres=None):
             if url.endswith("/panne"):
-                return moteur_en_panne(url, dossier)
+                return moteur_en_panne(url, dossier, progres)
             axe = json.loads((ROOT / "tests" / "axe-fixture.json").read_text(encoding="utf-8"))  # 3 constats
             rapport = audit_pages.build_report(axe, {"url_demandee": url, "url_finale": url, "titre": "Page " + url,
                                                      "statut_http": 200})
@@ -311,6 +338,7 @@ def main():
         scans.moteur = moteur_mixte
         page = html.unescape(client.get("/audits/nouveau").text)
         assert '<label class="champ__etiquette" for="adresses">' in page and "10 % de l'échantillon" in page
+        assert 'action="/audits/proposer" novalidate data-attente>' in page and "data-attente-message hidden" in page
         r = client.post("/audits", data={"adresses": "exemple.fr\nautre.fr"})
         assert r.status_code == 422 and "pas sur le site exemple.fr" in html.unescape(r.text) and 'aria-invalid="true"' in r.text
         assert "exemple.fr\nautre.fr" in r.text, "la saisie est gardée"
@@ -324,11 +352,15 @@ def main():
         assert len(a["pages"]) == 3 and a["site"] == "exemple.fr"
         assert all(scans.lire_etat(i)["audit"] == audit_id for i in a["pages"])
         assert client.get(f"/audits/{audit_id}/etat").json() == {"statut": "termine", "faites": 3, "total": 3, "echecs": 1,
-                                                                  "libelle": "Terminé"}
+                                                                  "libelle": "Terminé", "en_cours": None}
         page = html.unescape(client.get(f"/audits/{audit_id}").text)
         assert "<h1>Audit de site : Site d'exemple</h1>" in page and "1 page(s) sur 3 n'ont pas pu être analysées" in page
         assert "Sur toutes les pages" in page, "même erreur sur les deux pages analysées : gabarit commun"
         assert page.count('<details class="depliant theme">') == 13, "13 thématiques"
+        assert "data-suivi" not in page, "audit terminé : plus de chargeur"
+        assert audits.page_en_cours([{"statut": "termine", "url": "a"}, {"statut": "en_cours", "url": "b", "etape": "axe"}]) == \
+            {"numero": 2, "url": "b", "etape": scans.etape({"statut": "en_cours", "etape": "axe"})}
+        assert audits.page_en_cours([{"statut": "termine", "url": "a"}]) is None
         assert f'Page de l\'<a href="/audits/{audit_id}">audit de site Site d\'exemple</a>' in html.unescape(client.get(f"/scans/{a['pages'][0]}").text)
 
         # Grilles : 1.1 conforme sur les deux pages, 3.2 non conforme sur la seconde
@@ -363,7 +395,7 @@ def main():
         # Historique et accueil : l'audit est listé, ses pages n'encombrent pas la liste des analyses simples
         page = html.unescape(client.get("/historique").text)
         assert "Audits de site" in page and "Site d'exemple" in page and "3 / 3" in page
-        assert page.count("<tr>") == 2 + 5, "en-têtes + 1 audit + 4 analyses simples"
+        assert page.count("<tr>") == 2 + 6, "en-têtes + 1 audit + 5 analyses simples"
         assert client.get("/audits/inconnu-123").status_code == 404 and client.get("/audits/..%2Fx").status_code == 404
 
     # Interface : aucune couleur ni taille en dur (règles du lint de VYNT UI), et chaque variable utilisée existe

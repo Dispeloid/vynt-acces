@@ -32,11 +32,60 @@
     majCompte();
   }
 
-  // Suivi d'une analyse : on interroge l'état toutes les 2 secondes, le message est lu par les lecteurs d'écran
+  // Attente d'une réponse longue (lecture de l'accueil) : message et chargeur, bouton désactivé le temps de la requête
+  for (const form of document.querySelectorAll("form[data-attente]")) {
+    form.addEventListener("submit", () => {
+      const bloc = form.querySelector("[data-attente-message]");
+      const bouton = form.querySelector('button[type="submit"]');
+      if (bloc) {
+        bloc.hidden = false;
+        bloc.querySelector("[data-attente-annonce]").textContent = "Lecture de la page d'accueil en cours…";
+      }
+      if (bouton) bouton.disabled = true;
+    });
+  }
+  // Retour arrière : la page revient du cache, sans réponse en cours
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    for (const form of document.querySelectorAll("form[data-attente]")) {
+      const bloc = form.querySelector("[data-attente-message]");
+      if (bloc) bloc.hidden = true;
+      const bouton = form.querySelector('button[type="submit"]');
+      if (bouton) bouton.disabled = false;
+    }
+  });
+
+  // Suivi d'une analyse : on interroge l'état toutes les 1,5 seconde. Seul le changement d'étape est annoncé
+  // aux lecteurs d'écran (zone role="status") ; les précisions (arrêt du parcours clavier, temps) ne le sont pas.
   const suivi = document.querySelector("[data-suivi]");
   if (!suivi) return;
   const statut = document.getElementById("statut-scan");
-  let dernier = "";
+  const texte = (id, valeur) => { const el = document.getElementById(id); if (el && el.textContent !== valeur) el.textContent = valeur; };
+  const ETATS = { fait: "fait", "en-cours": "en cours", "a-venir": "à venir" };
+
+  // Liste des étapes et barre de progression d'une analyse
+  const majEtapes = (etape) => {
+    const liste = document.getElementById("etapes");
+    if (!liste || !etape) return;
+    liste.querySelectorAll(".etape").forEach((li, i) => {
+      const e = i + 1 < etape.numero ? "fait" : i + 1 === etape.numero ? "en-cours" : "a-venir";
+      li.dataset.etat = e;
+      if (e === "en-cours") li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      li.querySelector(".etape__etat").textContent = " : " + ETATS[e];
+    });
+    const barre = document.getElementById("progression");
+    if (barre) barre.value = etape.numero - 0.5;
+  };
+
+  // Temps écoulé depuis le début de l'analyse
+  const ecoule = document.getElementById("ecoule");
+  const majEcoule = () => {
+    if (!ecoule || !ecoule.dataset.depuis) return;
+    const s = Math.max(0, Math.round((Date.now() - Date.parse(ecoule.dataset.depuis)) / 1000));
+    ecoule.textContent = s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`;
+  };
+  if (ecoule) { majEcoule(); window.setInterval(majEcoule, 1000); }
+
   const verifier = async () => {
     try {
       const rep = await fetch(suivi.dataset.suivi, { headers: { Accept: "application/json" } });
@@ -51,14 +100,37 @@
         window.location.reload();
         return;
       }
-      if (etat.statut !== dernier && etat.statut === "en_cours" && dernier === "en_attente") {
-        statut.textContent = "Analyse en cours : la page est chargée dans un navigateur, puis testée.";
+      if (etat.faites !== undefined) {
+        // Audit de site : page en cours et son étape
+        const p = etat.en_cours;
+        if (p) {
+          texte("page-en-cours", `Page ${p.numero} en cours : ${p.url}`);
+          texte("etape-page", p.etape ? `Étape ${p.etape.numero} sur ${p.etape.total} : ${p.etape.libelle}. ${p.etape.explication}` : "Démarrage de l'analyse de la page.");
+          const barre = document.getElementById("progression");
+          if (barre && p.etape) barre.value = etat.faites + (p.etape.numero - 0.5) / p.etape.total;
+        }
+      } else if (etat.statut === "en_cours") {
+        // Analyse d'une page : étape, explication et précision
+        const e = etat.etape;
+        const cle = e ? e.cle : "";
+        if (cle !== suivi.dataset.etape) {
+          suivi.dataset.etape = cle;
+          statut.textContent = e ? `Étape ${e.numero} sur ${e.total} : ${e.libelle}` : "Démarrage de l'analyse";
+          texte("etape-explication", e ? e.explication : "La page va être chargée dans un navigateur, puis testée.");
+          majEtapes(e);
+        }
+        texte("etape-detail", e ? e.detail : "");
+        if (ecoule && etat.debut && !ecoule.dataset.depuis) {
+          ecoule.dataset.depuis = etat.debut;
+          document.getElementById("ecoule-bloc").hidden = false;
+          majEcoule();
+          window.setInterval(majEcoule, 1000);
+        }
       }
-      dernier = etat.statut;
     } catch (e) {
       // Réseau coupé : on réessaie au prochain tour
     }
-    window.setTimeout(verifier, 2000);
+    window.setTimeout(verifier, 1500);
   };
-  window.setTimeout(verifier, 2000);
+  window.setTimeout(verifier, 1500);
 })();

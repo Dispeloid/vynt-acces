@@ -17,7 +17,7 @@
 
 <section class="section" aria-labelledby="titre-proposer">
   <h2 id="titre-proposer">Partir de la page d'accueil</h2>
-  <form class="formulaire" method="post" action="/audits/proposer" novalidate>
+  <form class="formulaire" method="post" action="/audits/proposer" novalidate data-attente>
     <div class="champ">
       <label class="champ__etiquette" for="accueil">Adresse de la page d'accueil <span class="champ__obligatoire">(obligatoire)</span></label>
       <p class="champ__aide" id="accueil-aide">VYNT Acces lit les liens de l'accueil et vous propose un échantillon : les pages exigées par le RGAA qu'il reconnaît, et des pages au hasard. Vous ajustez avant de lancer l'audit.</p>
@@ -27,6 +27,15 @@
              aria-describedby="accueil-aide{% if erreur_accueil %} accueil-erreur{% endif %}" {% if erreur_accueil %}aria-invalid="true"{% endif %}>
     </div>
     <button class="bouton bouton--primaire" type="submit">Proposer un échantillon</button>
+    <div class="attente" data-attente-message hidden>
+      <div class="attente__tete">
+        <span class="chargeur" aria-hidden="true"></span>
+        <div>
+          <p class="attente__titre" role="status" data-attente-annonce></p>
+          <p class="attente__explication">Chargement de l'accueil dans un navigateur, puis relevé de ses liens et repérage des pages exigées par le RGAA. Cela prend de 5 à 20 secondes.</p>
+        </div>
+      </div>
+    </div>
   </form>
 </section>
 

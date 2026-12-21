@@ -9,3 +9,16 @@
 {% macro statut_scan(s) -%}
 {{ pastille(STATUT_SCAN[s], {"termine": "succes", "echec": "erreur", "en_cours": "info", "en_attente": "neutre"}[s]) }}
 {%- endmacro %}
+
+{# Suivi d'une analyse : chargeur, étape en cours et liste des étapes (mis à jour par app.js) #}
+{% macro suivi_etapes(etape, ETAPES) -%}
+{% set n = etape.numero if etape else 0 %}
+<label class="visuellement-cache" for="progression">Avancement de l'analyse</label>
+<progress class="progression" id="progression" max="{{ ETAPES | length }}" value="{{ (n - 0.5) if n else 0 }}">{{ n }} sur {{ ETAPES | length }}</progress>
+<ol class="etapes" id="etapes">
+  {% for cle, libelle, _explication in ETAPES %}
+  {% set e = "fait" if loop.index < n else ("en-cours" if loop.index == n else "a-venir") %}
+  <li class="etape" data-cle="{{ cle }}" data-etat="{{ e }}"{% if e == "en-cours" %} aria-current="step"{% endif %}><span class="etape__marque" aria-hidden="true"></span>{{ libelle }}<span class="visuellement-cache etape__etat"> : {{ {"fait": "fait", "en-cours": "en cours", "a-venir": "à venir"}[e] }}</span></li>
+  {% endfor %}
+</ol>
+{%- endmacro %}
