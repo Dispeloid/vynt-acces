@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon_accueil" viewBox="0 0 24 24" fill="none"><path d="M3 11.5L12 3.5L21 11.5M5 9.5V20.5H10V14.5H14V20.5H19V9.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_actualiser" viewBox="0 0 24 24" fill="none"><path d="M21 9L16 4H8L3 9V15L8 20H16L20 16M16 9H21V4" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_aide" viewBox="0 0 24 24" fill="none"><path d="M9 9V8L10 7H14L15 8V10L12 13V14M7 3H17L21 7V17L17 21H7L3 17V7L7 3Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 16.5V18" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_ajouter" viewBox="0 0 24 24" fill="none"><path d="M3 12H21M12 3V21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_alerte" viewBox="0 0 24 24" fill="none"><path d="M12 9.5V14.5M11 3.5H13L21 18.5V20.5H3V18.5L11 3.5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 17V18.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_alimentation" viewBox="0 0 24 24" fill="none"><path d="M12 3V12M7 5L3 9V16L8 21H16L21 16V9L17 5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_arret" viewBox="0 0 24 24" fill="none"><path d="M5 5H19V19H5V5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_bas" viewBox="0 0 24 24" fill="none"><path d="M20 13L12 21L4 13M12 21V3" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_batterie" viewBox="0 0 24 24" fill="none"><path d="M18 10H21V14H18M3 7H18V17H3V7Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M7.5 11V13.5M13.5 11V13.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_branche_git" viewBox="0 0 24 24" fill="none"><path d="M7 7V17M7 15C7 10 17 14 17 7" stroke-width="1.5" stroke="currentColor"/>
+<path d="M9 5C9 6.10457 8.10457 7 7 7C5.89543 7 5 6.10457 5 5C5 3.89543 5.89543 3 7 3C8.10457 3 9 3.89543 9 5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M9 19C9 20.1046 8.10457 21 7 21C5.89543 21 5 20.1046 5 19C5 17.8954 5.89543 17 7 17C8.10457 17 9 17.8954 9 19Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M19 5C19 6.10457 18.1046 7 17 7C15.8954 7 15 6.10457 15 5C15 3.89543 15.8954 3 17 3C18.1046 3 19 3.89543 19 5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_calendrier" viewBox="0 0 24 24" fill="none"><path d="M8 3V7M16 3V7M4 10H20M4 5H20V21H4V5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M8 13.5V15M12 13.5V15M16 13.5V15M8 17.5V19M12 17.5V19" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_camera" viewBox="0 0 24 24" fill="none"><path d="M3 7.5H7L10 4.5H14L17 7.5H21V19.5H3V7.5ZM10 9.5H14L16 11.5V15.5L14 17.5H10L8 15.5V11.5L10 9.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_chargement" viewBox="0 0 24 24" fill="none"><path d="M12 4C13.5823 4 15.129 4.46919 16.4446 5.34824C17.7602 6.22729 18.7855 7.47672 19.391 8.93853C19.9965 10.4003 20.155 12.0089 19.8463 13.5607C19.5376 15.1126 18.7757 16.538 17.6569 17.6569C16.538 18.7757 15.1126 19.5376 13.5607 19.8463C12.0089 20.155 10.4003 19.9965 8.93853 19.391C7.47672 18.7855 6.22729 17.7602 5.34824 16.4446C4.46919 15.129 4 13.5823 4 12" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_chevron_bas" viewBox="0 0 24 24" fill="none"><path d="M5 8.5L12 15.5L19 8.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_chevron_haut" viewBox="0 0 24 24" fill="none"><path d="M5 15.5L12 8.5L19 15.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_cible" viewBox="0 0 24 24" fill="none"><path d="M12 2V7M12 17V22M2 12H7M17 12H22M8 5H16L19 8V16L16 19H8L5 16V8L8 5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 11.5V13" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_citation" viewBox="0 0 24 24" fill="none"><path d="M10 5H7L3.5 10V18H10V11H6.5V10L10 5ZM20.5 5H17.5L14 10V18H20.5V11H17V10L20.5 5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_cloud" viewBox="0 0 24 24" fill="none"><path d="M6 19.5L3 16.5V12.5L6 9.5H8V7.5L11 4.5H15L18 7.5V10.5L21 13.5V16.5L18 19.5H6Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_code" viewBox="0 0 24 24" fill="none"><path d="M8 6L3 12L8 18M16 6L21 12L16 18M14 4L10 20" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_copier" viewBox="0 0 24 24" fill="none"><path d="M7 16H3V3H13L16 6V7M9 9H18L21 12V21H9V9Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_courriel" viewBox="0 0 24 24" fill="none"><path d="M21 5V19H3V5H21ZM3 5L12 13L21 5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_defilement_hero" viewBox="0 0 24 24" fill="none"><path d="M12 5.5V9M7 18L12 21.5L17 18M10 3H14L17 6V13L14 16H10L7 13V6L10 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_deverrouiller" viewBox="0 0 24 24" fill="none"><path d="M7 11V6L10 3H14L17 6V8M12 14V18M4 11H20V18L17 21H4V11Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_document" viewBox="0 0 24 24" fill="none"><path d="M19 8L14 3H5V21H19V8ZM14 3V8H19M9 12H15M9 16H15" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_dossier" viewBox="0 0 24 24" fill="none"><path d="M3 19V5H9L12 8H21V19H3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_enregistrer" viewBox="0 0 24 24" fill="none"><path d="M8 3H16L21 8V16L16 21H8L3 16V8L8 3Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M10 8H14L16 10V14L14 16H10L8 14V10L10 8Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_envoyer" viewBox="0 0 24 24" fill="none"><path d="M10.5 13.5L14.5 20.5L20.5 3.5L3.5 9.5L10.5 13.5ZM20.5 3.5L10.5 13.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_erreur" viewBox="0 0 24 24" fill="none"><path d="M8 8L16 16M16 8L8 16M7 3H17L21 7V17L17 21H7L3 17V7L7 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_etoile" viewBox="0 0 24 24" fill="none"><path d="M12 3.5L14.7 9L20.7999 9.9L16.4 14.2L17.4 20.3L12 17.4L6.59995 20.3L7.59995 14.2L3.19995 9.9L9.29995 9L12 3.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_favori" viewBox="0 0 24 24" fill="none"><path d="M6 21V3H18V21L12 16L6 21Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_fermer" viewBox="0 0 24 24" fill="none"><path d="M5 5L19 19M19 5L5 19" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_filtrer" viewBox="0 0 24 24" fill="none"><path d="M3 3.5H21V6.5L14 13.5V18.5L10 20.5V13.5L3 6.5V3.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_grille" viewBox="0 0 24 24" fill="none"><path d="M4 4H10V10H4V4ZM14 4H20V10H14V4ZM4 14H10V20H4V14ZM14 14H20V20H14V14Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_groupe" viewBox="0 0 24 24" fill="none"><path d="M16 4.5H18L20 6.5V9.5L18 11.5H16M18 14.5L21 17.5V20.5H18M7 3.5H11L13 5.5V9.5L11 11.5H7L5 9.5V5.5L7 3.5ZM3 20.5V16.5L6 13.5H12L15 16.5V20.5H3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_haut" viewBox="0 0 24 24" fill="none"><path d="M20 11L12 3L4 11M12 3V21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_historique" viewBox="0 0 24 24" fill="none"><path d="M3 9L8 4H16L21 9V15L16 20H8L4 16M8 9H3V4M12 8V12L15 15" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_horloge" viewBox="0 0 24 24" fill="none"><path d="M20.5 12C20.5 16.6944 16.6944 20.5 12 20.5C7.30558 20.5 3.5 16.6944 3.5 12C3.5 7.30558 7.30558 3.5 12 3.5C16.6944 3.5 20.5 7.30558 20.5 12Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 6V12L16 14" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_image" viewBox="0 0 24 24" fill="none"><path d="M3 17L9 11L14 16L17 13L21 17M3 5H21V19H3V5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M16 8.5V10" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_importer" viewBox="0 0 24 24" fill="none"><path d="M3 14V21H21V14M12 16V3M17 8L12 3L7 8" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_information" viewBox="0 0 24 24" fill="none"><path d="M10 11H12V17M9 17H15M7 3H17L21 7V17L17 21H7L3 17V7L7 3Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 6.5V8" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_lecture" viewBox="0 0 24 24" fill="none"><path d="M5 4L19 12L5 20V4Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_lien" viewBox="0 0 24 24" fill="none"><path d="M10 8L15 3H18L21 6V9L16 14H13M14 16L9 21H6L3 18V15L8 10H11M8 16L16 8" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_lien_externe" viewBox="0 0 24 24" fill="none"><path d="M11 5H3V18L6 21H19V13M21 11V3H13M21 3L10 14" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_liste" viewBox="0 0 24 24" fill="none"><path d="M9.5 6H20.5M9.5 12H20.5M9.5 18H20.5" stroke-width="1.5" stroke="currentColor"/>
+<path d="M4.5 5.5V7M4.5 11.5V13M4.5 17.5V19" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_lune" viewBox="0 0 24 24" fill="none"><path d="M11 3H8.5L3 8.5V15.5L8.5 21H15.5L21 15.5V13L19 15H13L9 11V5L11 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_masque" viewBox="0 0 24 24" fill="none"><path d="M9 7H16L21 12L18 15M15 17H8L3 12L6 9M5 20L19 4" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_menu" viewBox="0 0 24 24" fill="none"><path d="M3 6H21M3 12H18M3 18H21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_message" viewBox="0 0 24 24" fill="none"><path d="M3 3.5H21V15.5H10L5 20.5V15.5H3V3.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_microphone" viewBox="0 0 24 24" fill="none"><path d="M5 10V14L9 18H15L19 14V10M12 18V21M8 21H16M10 3H14L16 5V12L14 14H10L8 12V5L10 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_modifier" viewBox="0 0 24 24" fill="none"><path d="M12.5 6.5L4.5 14.5L3.5 20.5L9.5 19.5L17.5 11.5M4.5 14.5L9.5 19.5M12.5 6.5L15.5 3.5L20.5 8.5L17.5 11.5M12.5 6.5L17.5 11.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_muet" viewBox="0 0 24 24" fill="none"><path d="M16 9L21 14M16 14L21 9M3 9H7L12 4V20L7 15H3V9Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_notification" viewBox="0 0 24 24" fill="none"><path d="M12 3.5V5.5M9 20.5H15M6 14.5V8.5L9 5.5H15L18 8.5V14.5L21 17.5H3L6 14.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_parametres" viewBox="0 0 24 24" fill="none"><path d="M9 3H15V6L18 9H21V15H18L15 18V21H9V18L6 15H3V9H6L9 6V3ZM11 9H13L15 11V13L13 15H11L9 13V11L11 9Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_partager" viewBox="0 0 24 24" fill="none"><path d="M9 10L15 6M9 10L7 8H5L3 10V14L5 16H7L9 14M9 10V14M15 6V9H19L21 7V5L19 3H15V6ZM9 14L15 18M15 18V21H19L21 19V17L19 15H15V18Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_pause" viewBox="0 0 24 24" fill="none"><path d="M5 4H10V20H5V4ZM14 4H19V20H14V4Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_piece_jointe" viewBox="0 0 24 24" fill="none"><path d="M16 10L9 17H8L7 16V15L15 7L17.5 6.5L19 8V11L10 20H7L4 17V14L13 5" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_plein_ecran" viewBox="0 0 24 24" fill="none"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_position" viewBox="0 0 24 24" fill="none"><path d="M8 3H16L20 7V13L12 21L4 13V7L8 3ZM10 7H14L15 8V11L14 12H10L9 11V8L10 7Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_profil" viewBox="0 0 24 24" fill="none"><path d="M10 3H14L16 5V9L14 11H10L8 9V5L10 3ZM3 21V17L7 13H17L21 17V21H3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_recherche" viewBox="0 0 24 24" fill="none"><path d="M16 16L21 21M7 3H13L17 7V13L13 17H7L3 13V7L7 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_retirer" viewBox="0 0 24 24" fill="none"><path d="M3 12H21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_retour" viewBox="0 0 24 24" fill="none"><path d="M11 20L3 12L11 4M3 12H21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_sauvegarder" viewBox="0 0 24 24" fill="none"><path d="M7 3V9H16V3M7 21V14H17V21M3 3H17L21 7V21H3V3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_signal" viewBox="0 0 24 24" fill="none"><path d="M4.5 17.5V21" stroke-width="1.5" stroke="currentColor"/>
+<path d="M9.5 13.5V21" stroke-width="1.5" stroke="currentColor"/>
+<path d="M14.5 9.5V21" stroke-width="1.5" stroke="currentColor"/>
+<path d="M19.5 3.5V21" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_soleil" viewBox="0 0 24 24" fill="none"><path d="M12 3V5.5M12 18.5V21M3 12H5.5M18.5 12H21M5 5L7 7M19 19L17 17M19 5L17 7M5 19L7 17M10.5 8H13.5L16 10.5V13.5L13.5 16H10.5L8 13.5V10.5L10.5 8Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_suivant" viewBox="0 0 24 24" fill="none"><path d="M13 20L21 12L13 4M21 12H3" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_supprimer" viewBox="0 0 24 24" fill="none"><path d="M3 7H21M9 7V3H15V7M5 10V18L8 21H19V10M10 11V17M14 11V17" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_synchroniser" viewBox="0 0 24 24" fill="none"><path d="M3 9L8 4H16L21 9M16 9H21V4M21 15L16 20H8L3 15M8 15H3V20" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_tag" viewBox="0 0 24 24" fill="none"><path d="M3.5 3.5H12L21 12.5L12.5 21L3.5 12V3.5Z" stroke-width="1.5" stroke="currentColor"/>
+<path d="M9.5 8C9.5 8.82843 8.82843 9.5 8 9.5C7.17157 9.5 6.5 8.82843 6.5 8C6.5 7.17157 7.17157 6.5 8 6.5C8.82843 6.5 9.5 7.17157 9.5 8Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_telecharger" viewBox="0 0 24 24" fill="none"><path d="M12 3V15M17 10L12 15L7 10M3 15V21H21V15" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_telephone" viewBox="0 0 24 24" fill="none"><path d="M4 3H8L10 8L7 11L13 17L16 14L21 16V20L18 21L13 20L4 11L3 6L4 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_terminal" viewBox="0 0 24 24" fill="none"><path d="M3.5 7.5H20.5M7 10L10.5 13L7 16M13 16H17M3.5 4.5H20.5V19.5H3.5V4.5Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_valider" viewBox="0 0 24 24" fill="none"><path d="M3 12L9 18L21 6" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_verrouiller" viewBox="0 0 24 24" fill="none"><path d="M7 11V6L10 3H14L17 6V11M12 14V18M4 11H20V18L17 21H4V11Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_visible" viewBox="0 0 24 24" fill="none"><path d="M3 12L8 7H16L21 12L16 17H8L3 12ZM11 10H13L14 11V13L13 14H11L10 13V11L11 10Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_volume" viewBox="0 0 24 24" fill="none"><path d="M16 9L18 11V13L16 15M18 5L21 8V16L18 19M3 9H7L12 4V20L7 15H3V9Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_wifi" viewBox="0 0 24 24" fill="none"><path d="M3 7.5L7 3.5H17L21 7.5M6 11.5L9 8.5H15L18 11.5M9 15.5L11 13.5H13L15 15.5" stroke-width="1.5" stroke="currentColor"/>
+<path d="M12 19V20.5" stroke-width="1.5" stroke="currentColor"/></symbol>
+</svg>

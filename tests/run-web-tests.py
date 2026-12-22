@@ -149,7 +149,7 @@ def main():
         assert scans.lire_etat("20260101-000000-abcdef")["statut"] == "echec", "scan interrompu non marqué en échec"
 
         r = client.get("/")
-        assert r.status_code == 200 and '<label class="champ__etiquette" for="url">' in r.text
+        assert r.status_code == 200 and '<label class="vynt-field__label champ__etiquette" for="url">' in r.text
         assert '<html lang="fr">' in r.text and 'href="#contenu"' in r.text, "langue et lien d'évitement"
         import app as appli
         assert f'src="/static/app.js?v={appli.VERSION_STATIQUE}"' in r.text and f'app.css?v={appli.VERSION_STATIQUE}"' in r.text, \
@@ -341,7 +341,7 @@ def main():
             return rapport
         scans.moteur = moteur_mixte
         page = html.unescape(client.get("/audits/nouveau").text)
-        assert '<label class="champ__etiquette" for="adresses">' in page and "10 % de l'échantillon" in page
+        assert '<label class="vynt-field__label champ__etiquette" for="adresses">' in page and "10 % de l'échantillon" in page
         assert 'action="/audits/proposer" novalidate data-attente>' in page and "data-attente-message hidden" in page
         r = client.post("/audits", data={"adresses": "exemple.fr\nautre.fr"})
         assert r.status_code == 422 and "pas sur le site exemple.fr" in html.unescape(r.text) and 'aria-invalid="true"' in r.text
@@ -411,7 +411,8 @@ def main():
         assert not re.search(r"#[0-9a-fA-F]{3,8}\b", sans_ancres), f"couleur en dur dans {f.name}"
         assert not re.search(r"\b\d+(\.\d+)?px\b", texte), f"taille en px dans {f.name}"
         assert not re.search(r"var\(--(red|neutral|ambiance|error|warning|info|success)-[\w-]+\)", texte), f"primitive dans {f.name}"
-        manquants = set(re.findall(r"var\((--[\w-]+)", texte)) - definis
+        # --_nom : variable privée d'un composant VYNT UI (définie dans components.css), pas un token
+        manquants = {v for v in re.findall(r"var\((--[\w-]+)", texte) if not v.startswith("--_")} - definis
         assert not manquants, f"{f.name} : variables absentes de tokens.css : {manquants}"
 
     print("Tests web OK : formulaire, URL refusées, scan en arrière-plan, rapport, export JSON, grille d'évaluation "

@@ -1,28 +1,31 @@
-<!doctype html>
+{% from "_macros.html" import icone, parcours with context %}<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titre_page }} · VYNT Acces</title>
   <link rel="stylesheet" href="/static/vynt-ui/tokens.css?v={{ VERSION_STATIQUE }}">
+  <link rel="stylesheet" href="/static/vynt-ui/components.css?v={{ VERSION_STATIQUE }}">
   <link rel="stylesheet" href="/static/app.css?v={{ VERSION_STATIQUE }}">
+  <link rel="preload" href="/static/polices/ibm-plex-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/static/vynt-ui/logo-symbole.svg" type="image/svg+xml">
   <script src="/static/app.js?v={{ VERSION_STATIQUE }}" defer></script>
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
   <header class="entete">
     <div class="conteneur entete__ligne">
-      <a class="marque" href="/"><span class="marque__disque" aria-hidden="true"></span>VYNT Acces</a>
+      <a class="marque" href="/"><img class="marque__logo" src="/static/vynt-ui/logo-symbole.svg" alt="">VYNT Acces</a>
       <nav aria-label="Navigation principale">
         <ul class="menu">
-          <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Nouvelle analyse</a></li>
-          <li><a href="/audits/nouveau" {% if request.url.path == "/audits/nouveau" %}aria-current="page"{% endif %}>Audit de site</a></li>
-          <li><a href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>Historique</a></li>
+          <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>{{ icone("icon_ajouter") }}Nouvelle analyse</a></li>
+          <li><a href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>{{ icone("icon_historique") }}Historique</a></li>
         </ul>
       </nav>
     </div>
   </header>
   <main id="contenu" class="conteneur" tabindex="-1">
+    {% block parcours %}{% endblock %}
     {% block contenu %}{% endblock %}
   </main>
   <footer class="pied">
