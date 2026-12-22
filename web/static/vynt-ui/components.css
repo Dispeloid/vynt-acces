@@ -7,7 +7,7 @@
    HTML et accessibilité : voir README.md. */
 
 .vynt-button {
-  --_chamfer: var(--spacing-150);
+  --_chamfer: var(--bevel-150);
   --_fill: var(--button-primary-bg);
   --_ring: transparent;
   --_ring-width: var(--spacing-0);
@@ -140,6 +140,804 @@
   }
 }
 
+/* ---- card ---- */
+/* Carte VYNT UI (Figma : Carte). Visuel, tags, titre, description, action et liens externes.
+   L'action couvre toute la carte ; les liens externes restent cliquables au-dessus.
+   Coins haut droit et bas gauche biseautés. Les tags sont des .vynt-tag (components/tag/).
+   HTML et accessibilité : voir README.md. */
+
+.vynt-card {
+  --_bevel: var(--bevel-300);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* Conteneur de requête : la carte prend la largeur de sa colonne, jamais celle de son contenu. */
+  container-type: inline-size;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+}
+
+/* Visuel bord à bord. Une seule cellule : le visuel, le voile et les tags se superposent. */
+.vynt-card__media {
+  display: grid;
+  grid-template: "media" minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 5 / 2;
+  overflow: hidden;
+}
+
+.vynt-card__media > *,
+.vynt-card__media::after {
+  grid-area: media;
+}
+
+/* Au repos : pâle, fondu vers la carte. Au survol et au focus : pleine opacité. */
+.vynt-card__visual {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+  mask: linear-gradient(black 20%, transparent) top / 100% 100% no-repeat;
+}
+
+.vynt-card:has(.vynt-card__action):is(:hover, :focus-within) .vynt-card__visual {
+  opacity: 1;
+  mask-size: 100% 500%; /* la partie pleine du masque couvre tout le visuel */
+}
+
+/* Voile du fond de la carte, au bas du visuel. z-index : l'opacité et le masque du visuel
+   le feraient passer devant. */
+.vynt-card__media::after {
+  content: "";
+  z-index: 1;
+  margin: calc(var(--stroke-border) * -1); /* déborde : sinon un liseré du visuel reste au bord */
+  background: linear-gradient(to top, var(--bg-secondary) 10%, transparent 55%);
+  pointer-events: none;
+}
+
+.vynt-card__tags {
+  z-index: 2;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-100);
+  margin: 0;
+  padding: var(--spacing-200);
+  list-style: none;
+  pointer-events: none; /* un clic sur un tag ouvre la carte */
+}
+
+.vynt-card__tags > li {
+  display: flex;
+}
+
+.vynt-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  padding: var(--spacing-50) var(--spacing-300) var(--spacing-400);
+}
+
+/* Taille h3 dans une carte de 400 px ou plus, réduite jusqu'à h4 dans une carte étroite */
+.vynt-card__title {
+  margin: 0;
+  font-family: var(--font-family-heading);
+  font-size: clamp(var(--font-size-h4), 7cqi, var(--font-size-h3));
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-h3);
+  letter-spacing: var(--letter-spacing-h1);
+  text-wrap: balance;
+}
+
+.vynt-card__description {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* En bas de la carte : les actions s'alignent d'une carte à l'autre */
+.vynt-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--spacing-200);
+  margin-block-start: auto;
+  padding-block-start: var(--spacing-200);
+  border-block-start: var(--stroke-border) solid var(--border-subtle);
+}
+
+.vynt-card__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  min-block-size: var(--button-height);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Zone de clic : toute la carte */
+.vynt-card__action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.vynt-card__action svg {
+  flex: none;
+  inline-size: var(--spacing-250);
+  block-size: var(--spacing-250);
+  color: var(--text-accent);
+}
+
+/* Focus de la carte entière, dans le biseau : un outline serait coupé par clip-path.
+   Deux cadres découpés : l'anneau (dessus) et un filet du fond de la carte (dessous),
+   qui le détache d'un visuel clair. */
+.vynt-card:has(.vynt-card__action:focus-visible)::before,
+.vynt-card:has(.vynt-card__action:focus-visible)::after {
+  --_frame: var(--stroke-focus);
+  /* Biseau intérieur parallèle au biseau extérieur : b + e × (√2 - 1) */
+  --_inner: calc(var(--_bevel) + var(--_frame) * 0.4142);
+
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--border-focus);
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel)),
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_inner)) var(--_frame),
+    calc(100% - var(--_frame)) var(--_inner),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_inner) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_inner)),
+    var(--_frame) var(--_frame)
+  );
+  pointer-events: none;
+}
+
+.vynt-card:has(.vynt-card__action:focus-visible)::before {
+  --_frame: calc(var(--stroke-focus) * 2);
+  background: var(--bg-secondary);
+}
+
+.vynt-card:has(.vynt-card__action:focus-visible) .vynt-card__action {
+  outline: none;
+}
+
+/* À venir : pas d'action, la carte ne s'ouvre pas */
+.vynt-card__soon {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--button-height);
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.vynt-card__soon,
+.vynt-card__link {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Au-dessus de la zone de clic de la carte */
+.vynt-card__link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-50);
+  min-block-size: var(--target-min);
+  color: var(--text-secondary);
+  text-decoration: underline;
+}
+
+.vynt-card__link:hover {
+  color: var(--text-primary);
+  text-decoration-thickness: var(--stroke-underline-hover);
+}
+
+.vynt-card__link:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+}
+
+.vynt-card__link svg {
+  flex: none;
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-200);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-card__visual {
+    transition: opacity var(--duration-slow) ease, mask-size var(--duration-slow) var(--ease-out);
+  }
+
+  .vynt-card__action svg {
+    transition: translate var(--duration-slow) var(--ease-out);
+  }
+
+  .vynt-card:hover .vynt-card__action svg {
+    translate: var(--spacing-100) 0;
+  }
+}
+
+/* Contraste élevé (Windows) : bord et focus aux couleurs du système, sans biseau ni voile */
+@media (forced-colors: active) {
+  .vynt-card {
+    border: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-card__media::after,
+  .vynt-card:has(.vynt-card__action:focus-visible)::before,
+  .vynt-card:has(.vynt-card__action:focus-visible)::after {
+    display: none;
+  }
+  .vynt-card:has(.vynt-card__action:focus-visible) {
+    outline: var(--stroke-focus) solid Highlight;
+  }
+}
+
+/* ---- dialog ---- */
+/* Fenêtre VYNT UI (Figma : Fenêtre, Fenêtre_fermer, Fenêtre_contenu, Fenêtre_voile).
+   Grande feuille biseautée pour lire un contenu long sans quitter la page : <dialog> modal natif.
+   La barre du haut reste en place, le contenu défile dessous.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-dialog {
+  --_margin: var(--spacing-0);
+  --_bevel: var(--bevel-300);
+
+  position: fixed;
+  inset: var(--_margin);
+  box-sizing: border-box;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  /* hidden et non clip : la feuille retient ainsi le défilement (overscroll-behavior) */
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+}
+
+.vynt-dialog[open] {
+  display: grid;
+  grid-template: "bar" auto "scroll" minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+/* Voile : la page reste visible, floutée, sous une trame de points */
+.vynt-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(circle, var(--accent) var(--stroke-border), transparent var(--stroke-default))
+      0 0 / var(--spacing-100) var(--spacing-100),
+    color-mix(in srgb, var(--bg-primary) var(--opacity-surface), transparent);
+  -webkit-backdrop-filter: blur(var(--blur-surface));
+  backdrop-filter: blur(var(--blur-surface));
+}
+
+/* Barre du haut */
+.vynt-dialog__bar {
+  grid-area: bar;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--spacing-200);
+  box-sizing: border-box;
+  min-block-size: var(--spacing-800);
+  padding-inline-start: var(--spacing-300);
+  border-block-end: var(--stroke-border) solid var(--border-subtle);
+}
+
+.vynt-dialog__bar > form {
+  flex: none;
+  display: flex;
+  margin: 0;
+}
+
+.vynt-dialog__path,
+.vynt-dialog__close,
+.vynt-dialog__kicker {
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-dialog__path {
+  align-self: center;
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Fermer : dans le coin biseauté, sur toute la hauteur de la barre */
+.vynt-dialog__close {
+  --_edge: var(--border-default);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  padding-block: 0;
+  padding-inline: calc(var(--spacing-200) - var(--stroke-border)) var(--spacing-300);
+  border: 0;
+  border-inline-start: var(--stroke-border) solid var(--_edge);
+  border-radius: var(--border-radius-0);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-dialog__close svg {
+  flex: none;
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Trait le long du biseau : un triangle, dont la feuille coupe tout sauf l'épaisseur du trait
+   (e × √2, mesurée sur le bord) */
+.vynt-dialog__close::before {
+  --_cut: calc(var(--_bevel) + var(--stroke-border) * 1.4142);
+
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: var(--_cut);
+  block-size: var(--_cut);
+  background: var(--_edge);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  pointer-events: none;
+}
+
+.vynt-dialog__close:hover {
+  --_edge: var(--accent-graphic);
+}
+
+.vynt-dialog__close:hover svg {
+  color: var(--accent-graphic);
+}
+
+/* Focus : cadre intérieur qui suit le biseau, un outline serait coupé par la feuille.
+   Biseau intérieur parallèle au biseau extérieur : b + e × (√2 - 1) */
+.vynt-dialog__close:focus-visible,
+.vynt-dialog__scroll:focus-visible {
+  outline: none;
+}
+
+.vynt-dialog__close:focus-visible::after,
+.vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+  --_frame: var(--stroke-focus);
+  --_inner: calc(var(--_bevel) + var(--_frame) * 0.4142);
+
+  content: "";
+  background: var(--border-focus);
+  pointer-events: none;
+}
+
+.vynt-dialog__close:focus-visible::after {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_inner)) var(--_frame),
+    calc(100% - var(--_frame)) var(--_inner),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_frame)),
+    var(--_frame) var(--_frame)
+  );
+}
+
+.vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+  grid-area: scroll;
+  z-index: 1;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel)),
+    0 0,
+    var(--_frame) var(--_frame),
+    calc(100% - var(--_frame)) var(--_frame),
+    calc(100% - var(--_frame)) calc(100% - var(--_frame)),
+    var(--_inner) calc(100% - var(--_frame)),
+    var(--_frame) calc(100% - var(--_inner)),
+    var(--_frame) var(--_frame)
+  );
+}
+
+/* Zone de lecture */
+.vynt-dialog__scroll {
+  grid-area: scroll;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--border-default) transparent;
+}
+
+.vynt-dialog__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+  box-sizing: border-box;
+  max-inline-size: calc(var(--grid-max-width) + var(--grid-margin-desktop) * 2);
+  margin-inline: auto;
+  padding: var(--spacing-600) var(--grid-margin-mobile) var(--spacing-800);
+}
+
+.vynt-dialog__kicker,
+.vynt-dialog__title,
+.vynt-dialog__intro {
+  margin: 0;
+}
+
+.vynt-dialog__kicker {
+  color: var(--text-accent);
+}
+
+.vynt-dialog__title {
+  font-family: var(--font-family-heading);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-h2);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.vynt-dialog__intro {
+  max-inline-size: var(--text-max-width);
+  color: var(--text-secondary);
+  font-size: var(--font-size-body-large);
+  line-height: var(--line-height-body-large);
+}
+
+.vynt-dialog__text {
+  max-inline-size: var(--text-max-width);
+}
+
+.vynt-dialog__text > * {
+  margin-block: 0;
+}
+
+.vynt-dialog__text > * + * {
+  margin-block-start: var(--spacing-200);
+}
+
+@media (width >= 768px) {
+  .vynt-dialog {
+    --_margin: var(--spacing-300);
+    --_bevel: var(--bevel-600);
+  }
+
+  .vynt-dialog__close {
+    padding-inline-end: var(--spacing-500);
+  }
+
+  /* Plus large que le biseau : il ne coupe jamais le texte qui défile */
+  .vynt-dialog__content {
+    padding-inline: var(--grid-margin-desktop);
+  }
+
+  .vynt-dialog__title {
+    font-size: var(--font-size-h1);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-h1);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+}
+
+/* Ouverture et fermeture : fondu, et la feuille monte. Mouvement réduit : fondu court, sans montée.
+   Sans prise en charge de overlay (Firefox, Safari), la fermeture est immédiate. */
+.vynt-dialog,
+.vynt-dialog::backdrop {
+  opacity: 0;
+  transition-property: opacity, translate, display, overlay;
+  transition-duration: 0.15s;
+  transition-timing-function: ease;
+  transition-behavior: allow-discrete;
+}
+
+.vynt-dialog[open],
+.vynt-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .vynt-dialog[open],
+  .vynt-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-dialog,
+  .vynt-dialog::backdrop {
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .vynt-dialog {
+    translate: 0 var(--spacing-600);
+  }
+
+  .vynt-dialog[open] {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .vynt-dialog[open] {
+      translate: 0 var(--spacing-600);
+    }
+  }
+
+  .vynt-dialog__close svg {
+    transition: rotate var(--duration-slow) var(--ease-out);
+  }
+
+  .vynt-dialog__close:hover svg {
+    rotate: 90deg;
+  }
+}
+
+/* Contraste élevé (Windows) : bord et focus aux couleurs du système, sans biseau */
+@media (forced-colors: active) {
+  .vynt-dialog {
+    border: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-dialog__close::before,
+  .vynt-dialog__close:focus-visible::after,
+  .vynt-dialog:has(.vynt-dialog__scroll:focus-visible)::after {
+    display: none;
+  }
+  .vynt-dialog__close:focus-visible,
+  .vynt-dialog__scroll:focus-visible {
+    outline: var(--stroke-focus) solid Highlight;
+    outline-offset: calc(var(--stroke-focus) * -1);
+  }
+}
+
+/* ---- feedback ---- */
+/* Avis VYNT UI (Figma : Avis et Pouce). Une question, deux pouces : un seul choix possible.
+   Chaque pouce est un bouton radio natif, invisible, qui couvre toute la case.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-feedback {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-200);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family-body);
+}
+
+/* La légende n'est pas dans la grille du fieldset : son écart est dans son padding */
+.vynt-feedback__question {
+  padding: 0 0 var(--spacing-200);
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-h4);
+}
+
+.vynt-feedback__choices {
+  display: flex;
+  gap: var(--spacing-150);
+}
+
+/* Trois couches découpées à la même forme : le trait (la case), l'interligne (::before)
+   et le fond (::after). Un outline serait coupé par le biseau. */
+.vynt-feedback__choice {
+  --_bevel: var(--bevel-100);
+  --_line: var(--border-default);
+  --_line-width: var(--stroke-border);
+  --_gap: var(--bg-primary);
+  --_gap-width: var(--spacing-0);
+  --_fill: var(--bg-primary);
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  inline-size: var(--spacing-600);
+  block-size: var(--spacing-600);
+  background: var(--_line);
+  color: var(--text-primary);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_bevel)) 0,
+    100% var(--_bevel),
+    100% 100%,
+    var(--_bevel) 100%,
+    0 calc(100% - var(--_bevel))
+  );
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-feedback__choice::before,
+.vynt-feedback__choice::after {
+  /* Biseau intérieur parallèle au biseau extérieur : b - e × (2 - √2) */
+  --_inner: calc(var(--_bevel) - var(--_inset) * 0.5858);
+
+  content: "";
+  position: absolute;
+  inset: var(--_inset);
+  z-index: -1;
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--_inner)) 0,
+    100% var(--_inner),
+    100% 100%,
+    var(--_inner) 100%,
+    0 calc(100% - var(--_inner))
+  );
+}
+
+.vynt-feedback__choice::before {
+  --_inset: var(--_line-width);
+  background: var(--_gap);
+}
+
+.vynt-feedback__choice::after {
+  --_inset: calc(var(--_line-width) + var(--_gap-width));
+  background: var(--_fill);
+}
+
+.vynt-feedback__input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vynt-feedback__choice svg {
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Nom du choix : lu par les lecteurs d'écran, le pouce le montre à l'écran */
+.vynt-feedback__name {
+  position: absolute;
+  inline-size: var(--stroke-border);
+  block-size: var(--stroke-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vynt-feedback__choice:hover {
+  --_line: var(--accent-graphic);
+  color: var(--accent-graphic);
+}
+
+.vynt-feedback__choice:has(:checked) {
+  --_line: var(--accent-graphic);
+  --_gap: var(--accent);
+  --_fill: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.vynt-feedback__choice:has(:focus-visible) {
+  --_line: var(--border-focus);
+  --_line-width: var(--stroke-focus);
+}
+
+/* Choisi et focus : un filet du fond détache l'anneau du rouge */
+.vynt-feedback__choice:has(:checked:focus-visible) {
+  --_gap: var(--bg-primary);
+  --_gap-width: var(--stroke-focus);
+}
+
+.vynt-feedback__error {
+  margin: 0;
+  color: var(--text-error);
+  font-size: var(--font-size-body-small);
+  line-height: var(--line-height-body-small);
+}
+
+/* Contraste élevé (Windows) : traits et choix aux couleurs du système, sans biseau */
+@media (forced-colors: active) {
+  .vynt-feedback__choice {
+    border: var(--stroke-border) solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    clip-path: none;
+  }
+  .vynt-feedback__choice::before,
+  .vynt-feedback__choice::after {
+    display: none;
+  }
+  .vynt-feedback__choice:has(:checked) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .vynt-feedback__choice:has(:focus-visible) {
+    outline: var(--stroke-focus) solid CanvasText;
+    outline-offset: var(--stroke-focus);
+  }
+}
+
 /* ---- field ---- */
 /* Champ de saisie VYNT UI (Figma : Champ). Libellé persistant, zone de saisie, aide ou message d'erreur.
    États : vide, focus, rempli, erreur (aria-invalid="true"), désactivé. HTML et accessibilité : voir README.md. */
@@ -215,6 +1013,352 @@
   }
 }
 
+/* ---- footer ---- */
+/* Footer VYNT UI (Figma : Footer). Mention, liens, version, bascules et retour en haut.
+   Composé avec .vynt-container (layout), .vynt-link et .vynt-toggle--text.
+   Point de rupture écrit en dur : une variable CSS ne fonctionne pas dans @media.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-footer {
+  padding-block: var(--spacing-400);
+  border-block-start: var(--stroke-default) solid var(--border-subtle);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-small);
+  line-height: var(--line-height-body-small);
+}
+
+.vynt-footer__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+.vynt-footer__mention {
+  margin: 0;
+}
+
+/* Les liens ont une marge intérieure : la liste déborde d'autant, leur texte s'aligne sur la grille. */
+.vynt-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-100);
+  margin: 0 calc(var(--spacing-100) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.vynt-footer__list > li {
+  display: flex;
+}
+
+.vynt-footer .vynt-link {
+  box-sizing: border-box;
+  min-block-size: var(--target-min);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.vynt-footer .vynt-link svg {
+  flex: none;
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-200);
+}
+
+.vynt-footer__version {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  min-block-size: var(--target-min);
+  padding-inline: var(--spacing-100);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-footer__version::before {
+  content: "";
+  inline-size: var(--spacing-100);
+  block-size: var(--spacing-100);
+  border-radius: 50%;
+  background: var(--accent-graphic);
+}
+
+@media (min-width: 768px) {
+  .vynt-footer__list {
+    column-gap: var(--spacing-200);
+  }
+}
+
+/* ---- header ---- */
+/* Header VYNT UI (Figma : Header et Header_menu). Les liens sont des .vynt-nav-item (components/nav/).
+   Au repos : barre pleine largeur. Dès qu'on défile : barre décollée du bord, à la largeur du contenu,
+   biseautée, sur un fond translucide. L'en-tête garde sa hauteur, rien ne bouge sous lui.
+   Une seule liste de liens : menu (popover) sur petit écran, en ligne à partir de 768 px.
+   Points de rupture écrits en dur : une variable CSS ne fonctionne pas dans @media.
+   HTML, script et accessibilité : voir README.md. */
+
+/* Nom propre au composant : un @property vaut pour toute la page. Permet d'animer le biseau. */
+@property --vynt-header-chamfer {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.vynt-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
+  display: flow-root; /* la marge de la barre décollée reste dans l'en-tête */
+  block-size: var(--spacing-800);
+  container: vynt-header / scroll-state;
+  anchor-scope: --vynt-header-bar;
+}
+
+.vynt-header__bar {
+  --_margin: var(--grid-margin-mobile);
+  --_padding: var(--spacing-300);
+  --_padding-stuck: var(--spacing-200);
+
+  anchor-name: --vynt-header-bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-block-size: var(--spacing-800);
+  margin-inline: auto;
+  padding: var(--spacing-100) var(--_padding);
+  background-color: var(--bg-primary);
+  border-block-end: var(--stroke-border) solid var(--border-subtle);
+  /* Biseau haut droit et bas gauche, nul au repos. */
+  --vynt-header-chamfer: var(--spacing-0);
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--vynt-header-chamfer)) 0,
+    100% var(--vynt-header-chamfer),
+    100% 100%,
+    var(--vynt-header-chamfer) 100%,
+    0 calc(100% - var(--vynt-header-chamfer))
+  );
+}
+
+/* Barre décollée. Même bloc deux fois : une requête de conteneur ne se combine pas avec une classe. */
+@container vynt-header scroll-state(stuck: top) {
+  .vynt-header__bar {
+    inline-size: calc(100% - 2 * var(--_margin));
+    max-inline-size: var(--grid-max-width);
+    min-block-size: var(--spacing-600);
+    margin-block-start: var(--spacing-300);
+    padding: var(--spacing-0) var(--_padding-stuck);
+    background-color: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), transparent);
+    border-block-end: 0;
+    -webkit-backdrop-filter: blur(var(--blur-surface));
+    backdrop-filter: blur(var(--blur-surface));
+    --vynt-header-chamfer: var(--bevel-150);
+  }
+}
+
+/* Navigateurs sans requête scroll-state : classe posée par le script (README). */
+.vynt-header--stuck .vynt-header__bar {
+  inline-size: calc(100% - 2 * var(--_margin));
+  max-inline-size: var(--grid-max-width);
+  min-block-size: var(--spacing-600);
+  margin-block-start: var(--spacing-300);
+  padding: var(--spacing-0) var(--_padding-stuck);
+  background-color: color-mix(in srgb, var(--bg-secondary) var(--opacity-surface), transparent);
+  border-block-end: 0;
+  -webkit-backdrop-filter: blur(var(--blur-surface));
+  backdrop-filter: blur(var(--blur-surface));
+  --vynt-header-chamfer: var(--bevel-150);
+}
+
+.vynt-header__bar > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Signature : symbole et nom. Un tracé en currentColor suit le thème. */
+.vynt-header__signature {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-150);
+  box-sizing: border-box;
+  min-block-size: var(--target-min);
+  padding: var(--spacing-50);
+  color: var(--text-primary);
+  font-family: var(--font-family-hud);
+  /* 20 px dès que la place le permet, jusqu'à 14 px à 320 px de large : la signature et le menu
+     tiennent sur une ligne. 0.097 : taille de police pour 1 px d'une signature de 14 caractères. */
+  font-size: clamp(
+    var(--font-size-body-small),
+    calc((100vw - 2 * var(--spacing-800) - var(--spacing-600)) * 0.097),
+    var(--font-size-h4)
+  );
+  font-weight: var(--font-weight-extrabold);
+  line-height: var(--line-height-hud);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.vynt-header__symbol {
+  flex: none;
+  inline-size: var(--spacing-400);
+  block-size: var(--spacing-400);
+}
+
+.vynt-header__signature-accent {
+  color: var(--accent);
+}
+
+/* Bouton à icône : menu, bascule du thème. */
+.vynt-header__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-0);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-header__button:hover {
+  color: var(--accent-graphic);
+}
+
+.vynt-header__button svg {
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Contour intérieur : à l'extérieur, le biseau de la barre le couperait. */
+.vynt-header__signature:focus-visible,
+.vynt-header__button:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--stroke-focus));
+}
+
+/* Menu (petit écran) : popover sous la barre, aligné sur la marge de la grille. */
+.vynt-header__list {
+  position: fixed;
+  inset: auto;
+  /* Repli sans anchor() : sous la barre décollée, la plus basse des deux positions. */
+  inset-block-start: calc(var(--spacing-300) + var(--spacing-600));
+  inset-block-start: anchor(--vynt-header-bar bottom);
+  inset-inline-end: var(--grid-margin-mobile);
+  box-sizing: border-box;
+  min-inline-size: calc(var(--spacing-800) * 3);
+  max-block-size: calc(100dvh - 2 * var(--spacing-800));
+  margin: var(--spacing-100) 0 0;
+  padding: var(--spacing-100);
+  overflow: auto;
+  border: var(--stroke-border) solid var(--border-subtle);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  list-style: none;
+}
+
+.vynt-header__list:popover-open {
+  display: grid;
+  gap: var(--spacing-50);
+}
+
+.vynt-header__list .vynt-nav-item {
+  inline-size: 100%;
+  justify-content: flex-start;
+}
+
+.vynt-header__wide-only {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .vynt-header__bar {
+    --_margin: var(--grid-margin-tablet);
+    --_padding: var(--spacing-400);
+    --_padding-stuck: var(--spacing-300);
+    gap: var(--spacing-200);
+  }
+
+  .vynt-header__nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* La liste s'affiche en ligne, popover fermé compris. */
+  .vynt-header__list,
+  .vynt-header__list:popover-open {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    min-inline-size: 0;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .vynt-header__list .vynt-nav-item {
+    inline-size: auto;
+    justify-content: center;
+  }
+
+  .vynt-header__wide-only {
+    display: inline-flex;
+  }
+
+  .vynt-header__menu-only {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .vynt-header__bar {
+    --_margin: var(--grid-margin-desktop);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-header__bar {
+    transition-property: inline-size, max-inline-size, min-block-size, margin-block-start, padding, background-color,
+      border-color, backdrop-filter, --vynt-header-chamfer;
+    transition-duration: var(--duration-slow);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .vynt-header__button {
+    transition: color var(--duration-fast) ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : fond opaque et bord visible, aux couleurs du système. */
+@media (forced-colors: active) {
+  .vynt-header__bar {
+    border-block-end: var(--stroke-border) solid CanvasText;
+    clip-path: none;
+  }
+  .vynt-header__button {
+    color: ButtonText;
+  }
+}
+
 /* ---- layout ---- */
 /* Grille VYNT UI (Figma : Guidelines – Grille).
    Mobile (moins de 768 px) : 4 colonnes. Tablette (768 à 1023 px) : 8. Desktop (1024 px et plus) : 12.
@@ -280,6 +1424,7 @@
 
 /* ---- link ---- */
 /* Lien VYNT UI (Figma : Lien). Lien autonome, souligné dans tous les états.
+   S'applique aussi à un bouton qui doit ressembler à un lien.
    HTML et accessibilité : voir README.md. */
 
 .vynt-link {
@@ -287,13 +1432,16 @@
   align-items: center;
   gap: var(--spacing-100);
   padding: var(--spacing-100);
+  border: 0;
   border-radius: var(--border-radius-50);
+  background: none;
   color: var(--link-default);
   font-family: var(--font-family-body);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-body);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Survol : même couleur, soulignement plus épais */
@@ -381,6 +1529,175 @@
   }
 }
 
+/* ---- nav ---- */
+/* Élément de navigation VYNT UI (Figma : UI / Élément de navigation cyberpunk).
+   Au repos : le libellé seul. Aux autres états, deux repères : coin haut droit et coin bas gauche.
+   Tracés Figma utilisés comme masques, à leur taille : étirés, les traits tombent entre deux pixels.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-nav-item {
+  --_mark: transparent;
+  /* Traits de 1 px (survol, désactivé) */
+  --_offset: var(--spacing-50);
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="6.85355" height="21.3536" fill="none" stroke="black"><path d="M0.353553 0.353553L6.35355 6.35355V21.3536"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="6.85355" height="20.3536" fill="none" stroke="black"><path d="M0.5 0V14L6.5 20"/></svg>');
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* Minimums et non tailles fixes : l'élément grandit avec le texte. */
+  min-inline-size: calc(var(--spacing-800) + var(--spacing-500));
+  min-block-size: var(--target-min);
+  padding: var(--spacing-100) var(--spacing-200);
+  color: var(--text-primary);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-code-small);
+  text-decoration: none;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-nav-item::before,
+.vynt-nav-item::after {
+  content: "";
+  position: absolute;
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-300);
+  background: var(--_mark);
+  pointer-events: none;
+}
+
+.vynt-nav-item::before {
+  inset-block-start: var(--_offset);
+  inset-inline-end: var(--_offset);
+  mask: var(--_mark-top) right top / auto no-repeat;
+}
+
+.vynt-nav-item::after {
+  inset-block-end: var(--_offset);
+  inset-inline-start: var(--_offset);
+  mask: var(--_mark-bottom) left bottom / auto no-repeat;
+}
+
+.vynt-nav-item:hover {
+  --_mark: var(--accent-graphic);
+}
+
+/* Actif : page ou section affichée. Traits de 2 px, sur le même axe que ceux de 1 px : décalés de 1 px.
+   :where garde la spécificité basse, pour que Pressé et Focus passent devant. */
+.vynt-nav-item:where([aria-current]:not([aria-current="false"])) {
+  --_mark: var(--accent-graphic);
+  --_offset: calc(var(--spacing-50) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="21.7071" fill="none" stroke="black" stroke-width="2"><path d="M0.707107 0.707107L6.70711 6.70711V21.7071"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="7.70711" height="20.7071" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14L7 20"/></svg>');
+  color: var(--text-accent);
+}
+
+/* Pressé : repères rentrés vers le libellé. */
+.vynt-nav-item:active {
+  --_mark: var(--accent-graphic);
+  --_offset: calc(var(--spacing-75) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="9" height="20" fill="none" stroke="black" stroke-width="2"><path d="M0 1H4L8 5V20"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="5.70711" height="18.7072" fill="none" stroke="black" stroke-width="2"><path d="M1 0V14.0001L5 18.0001"/></svg>');
+  color: var(--text-accent);
+}
+
+/* Focus clavier : repères en pointillés. */
+.vynt-nav-item:focus-visible {
+  --_mark: var(--border-focus);
+  --_offset: calc(var(--spacing-50) - var(--stroke-border));
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="black" stroke-width="2"><path d="M0 1H0.875M14 15V14.125M2.625 1H4.375M6.125 1H7L7.875 1.875M9.625 3.625L11.375 5.375M13.125 7.125L14 8V8.875M14 10.625V12.375"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="black" stroke-width="2"><path d="M1 0V0.875M15 14H14.125M1 2.625V4.375M1 6.125V7L1.875 7.875M3.625 9.625L5.375 11.375M7.125 13.125L8 14H8.875M10.625 14H12.375"/></svg>');
+  outline: none;
+}
+
+/* Désactivé : libellé grisé, petits repères. */
+.vynt-nav-item[aria-disabled="true"] {
+  --_mark: var(--text-primary);
+  --_offset: var(--spacing-50);
+  --_mark-top: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="none" stroke="black"><path d="M0 0.5H4L8 4.5V8.5"/></svg>');
+  --_mark-bottom: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="8.5" height="8.5" fill="none" stroke="black"><path d="M0.5 0V4L4.5 8H8.5"/></svg>');
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Fondu entre les états (Figma : Dissolve, 80 ms). */
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-nav-item,
+  .vynt-nav-item::before,
+  .vynt-nav-item::after {
+    transition: color 0.08s ease-out, background-color 0.08s ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : repères aux couleurs du système, vrai contour au focus. */
+@media (forced-colors: active) {
+  .vynt-nav-item::before,
+  .vynt-nav-item::after {
+    forced-color-adjust: none;
+  }
+  .vynt-nav-item:hover,
+  .vynt-nav-item:active,
+  .vynt-nav-item:where([aria-current]:not([aria-current="false"])) {
+    --_mark: LinkText;
+  }
+  .vynt-nav-item:focus-visible {
+    --_mark: transparent;
+    outline: var(--stroke-focus) solid Highlight;
+  }
+  .vynt-nav-item[aria-disabled="true"] {
+    --_mark: GrayText;
+    color: GrayText;
+  }
+}
+
+/* ---- note ---- */
+/* Note VYNT UI (Figma : Note). Encadré qui précise un contenu : exemple, à venir, à retenir.
+   HTML et accessibilité : voir README.md. */
+
+.vynt-note {
+  display: grid;
+  gap: var(--spacing-100);
+  box-sizing: border-box;
+  max-inline-size: var(--text-max-width);
+  padding: var(--spacing-200) var(--spacing-300);
+  border-inline-start: var(--stroke-focus) solid var(--accent-graphic);
+  background: var(--bg-secondary);
+}
+
+.vynt-note__label {
+  margin: 0;
+  color: var(--text-accent);
+  font-family: var(--font-family-code);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-code-small);
+  letter-spacing: var(--letter-spacing-hud);
+  text-transform: uppercase;
+}
+
+.vynt-note__text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-small);
+}
+
+/* Plusieurs paragraphes ou une liste : même écart qu'entre le libellé et le texte */
+.vynt-note__text > * {
+  margin-block: 0;
+}
+
+.vynt-note__text > * + * {
+  margin-block-start: var(--spacing-100);
+}
+
 /* ---- tag ---- */
 /* Tag VYNT UI (Figma : Tag). Métadonnée courte, non interactive.
    Styles : neutre (par défaut), accent, contour. HTML et accessibilité : voir README.md. */
@@ -417,5 +1734,113 @@
   .vynt-tag {
     outline: var(--stroke-border) solid CanvasText;
     outline-offset: calc(var(--stroke-border) * -1);
+  }
+}
+
+/* ---- toggle ---- */
+/* Bascule VYNT UI (Figma : Bascule). Bouton à deux états : thème, animations, sons.
+   Format icône par défaut, format texte avec .vynt-toggle--text.
+   Les deux icônes sont dans le HTML, le CSS montre celle de l'état en cours.
+   HTML, script et accessibilité : voir README.md. */
+
+.vynt-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--border-radius-50);
+  background: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vynt-toggle:hover {
+  color: var(--accent-graphic);
+}
+
+.vynt-toggle svg {
+  flex: none;
+  inline-size: var(--spacing-300);
+  block-size: var(--spacing-300);
+}
+
+/* Trait intérieur, sans décaler le contenu */
+.vynt-toggle:focus-visible {
+  outline: var(--stroke-focus) solid var(--border-focus);
+  outline-offset: calc(var(--stroke-focus) * -1);
+}
+
+/* Format texte : au style d'un lien */
+.vynt-toggle--text {
+  gap: var(--spacing-50);
+  padding-inline: var(--spacing-100);
+  color: var(--link-default);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body-small);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body-small);
+}
+
+.vynt-toggle--text:hover {
+  color: var(--link-hover);
+}
+
+.vynt-toggle--text svg {
+  inline-size: var(--spacing-200);
+  block-size: var(--spacing-200);
+}
+
+.vynt-toggle__label {
+  text-decoration: underline;
+}
+
+.vynt-toggle--text:hover .vynt-toggle__label {
+  text-decoration-thickness: var(--stroke-underline-hover);
+}
+
+/* Icône selon l'état : aria-pressed, ou le thème de la page pour .vynt-toggle--theme */
+.vynt-toggle__rest {
+  display: inline-flex;
+}
+
+.vynt-toggle__active,
+.vynt-toggle[aria-pressed="true"] .vynt-toggle__rest,
+:root[data-theme="light"] .vynt-toggle--theme .vynt-toggle__rest {
+  display: none;
+}
+
+.vynt-toggle[aria-pressed="true"] .vynt-toggle__active,
+:root[data-theme="light"] .vynt-toggle--theme .vynt-toggle__active {
+  display: inline-flex;
+}
+
+/* Nom lu par les lecteurs d'écran, masqué à l'écran */
+.vynt-toggle__name {
+  position: absolute;
+  inline-size: var(--stroke-border);
+  block-size: var(--stroke-border);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vynt-toggle {
+    transition: color var(--duration-fast) ease-out;
+  }
+}
+
+/* Contraste élevé (Windows) : couleurs du système */
+@media (forced-colors: active) {
+  .vynt-toggle {
+    color: ButtonText;
+  }
+  .vynt-toggle:focus-visible {
+    outline-color: Highlight;
   }
 }

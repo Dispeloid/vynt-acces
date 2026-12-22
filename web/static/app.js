@@ -1,5 +1,28 @@
 // VYNT Acces : petites améliorations, la page fonctionne aussi sans JavaScript.
 (() => {
+  // Bascule du thème (VYNT UI) : data-theme sur <html>, mémorisé. L'icône et le nom suivent le thème en CSS.
+  for (const bouton of document.querySelectorAll("[data-bascule-theme]")) {
+    bouton.addEventListener("click", () => {
+      const racine = document.documentElement;
+      racine.dataset.theme = racine.dataset.theme === "light" ? "dark" : "light";
+      try { localStorage.setItem("vynt-theme", racine.dataset.theme); } catch (e) { /* stockage refusé */ }
+    });
+  }
+
+  // En-tête VYNT UI : barre décollée sans requête scroll-state, menu refermé quand il n'a plus lieu d'être
+  const entete = document.querySelector(".vynt-header");
+  if (entete) {
+    const menu = entete.querySelector("[popover]");
+    const fermer = () => menu && menu.matches(":popover-open") && menu.hidePopover();
+    if (!CSS.supports("container-type: scroll-state")) {
+      const maj = () => entete.classList.toggle("vynt-header--stuck", window.scrollY > 0);
+      window.addEventListener("scroll", maj, { passive: true });
+      maj();
+    }
+    window.matchMedia("(min-width: 48em)").addEventListener("change", fermer);
+    if (menu) menu.addEventListener("click", (e) => e.target.closest("a") && fermer());
+  }
+
   // Après une erreur de formulaire, le focus va au résumé des erreurs
   const resume = document.querySelector("[data-focus]");
   if (resume) resume.focus();

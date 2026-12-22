@@ -15,6 +15,20 @@
   <a class="vynt-button vynt-button--secondary" href="/">Nouvelle analyse</a>
 </div>
 
+<div class="rapport">
+<nav class="sommaire rapport__sommaire" aria-labelledby="titre-sommaire">
+  <h2 id="titre-sommaire">Sommaire du rapport</h2>
+  <ul>
+    <li><a href="#titre-synthese">Synthèse</a></li>
+    <li><a href="#corriger">Ce qu'il faut corriger <span class="sommaire__compte">{{ syn.constats }}</span></a></li>
+    {% if structure %}<li><a href="#structure">Structure de la page</a></li>{% endif %}
+    {% if r.contrastes %}<li><a href="#contraste">Contraste du texte</a></li>{% endif %}
+    {% if couverture %}<li><a href="#couverture">Couverture des 106 critères RGAA</a></li>{% endif %}
+    {% if m %}<li><a href="#matiere">Matière pour les vérifications à la main</a></li>{% endif %}
+    <li><a href="#limites">Limites</a></li>
+  </ul>
+</nav>
+<div class="rapport__contenu">
 <section class="section" aria-labelledby="titre-synthese">
   <h2 id="titre-synthese">Synthèse</h2>
   <ul class="cartes">
@@ -46,17 +60,6 @@
   <p class="note">Un résultat automatisé ne vaut pas conformité : la plupart des critères RGAA demandent un contrôle humain. Voir la <a href="#couverture">couverture des 106 critères</a>.</p>
 </section>
 
-<nav class="sommaire" aria-labelledby="titre-sommaire">
-  <h2 id="titre-sommaire">Sommaire du rapport</h2>
-  <ul>
-    <li><a href="#corriger">Ce qu'il faut corriger</a></li>
-    {% if structure %}<li><a href="#structure">Structure de la page</a></li>{% endif %}
-    {% if r.contrastes %}<li><a href="#contraste">Contraste du texte</a></li>{% endif %}
-    {% if couverture %}<li><a href="#couverture">Couverture des 106 critères RGAA</a></li>{% endif %}
-    {% if m %}<li><a href="#matiere">Matière pour les vérifications à la main</a></li>{% endif %}
-    <li><a href="#limites">Limites</a></li>
-  </ul>
-</nav>
 
 <section class="section" id="corriger" aria-labelledby="titre-corriger" tabindex="-1">
   <h2 id="titre-corriger">Ce qu'il faut corriger</h2>
@@ -66,7 +69,7 @@
     {% if items %}
     <h3>{{ PRIORITES[p] }} ({{ items | length }})</h3>
     {% for c in items %}
-    <article class="constat" aria-labelledby="{{ c.id }}">
+    <article class="constat constat--{{ c.priorite }}" aria-labelledby="{{ c.id }}">
       <h4 id="{{ c.id }}" class="constat__titre">{{ c.id }} : {{ c.titre }}</h4>
       <p class="constat__pastilles">{{ priorite(c.priorite) }} {{ pastille("Critère " ~ c.critere_rgaa) }} {{ pastille("Effort " ~ c.effort) }} {{ pastille("Confiance " ~ c.confiance, "neutre") }}</p>
       <dl class="constat__details">
@@ -290,4 +293,6 @@
   <ul>{% for x in r.ressources %}<li><a href="{{ x.url }}">{{ x.titre }}</a></li>{% endfor %}</ul>
   {% endif %}
 </section>
+</div>
+</div>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import pastille %}
+{% from "_macros.html" import pastille, icone %}
 {% macro confirmation(b) -%}
 <div class="vynt-message vynt-message--success message message--succes" id="confirmation" tabindex="-1" data-focus>
   <p>Grille enregistrée : {{ b.evalues }} critère(s) évalué(s) sur {{ b.criteres_total }}.</p>
@@ -88,7 +88,10 @@
       <p class="verdict__enregistrer"><button class="vynt-button" type="submit" name="retour" value="{{ i }}">Enregistrer la grille</button></p>
     </details>
     {% endfor %}
-    <p class="actions"><button class="vynt-button" type="submit">Enregistrer la grille</button></p>
+    <div class="barre-enregistrer">
+      <p>{{ bilan.evalues }} critère(s) enregistré(s) sur {{ bilan.criteres_total }}. Rien n'est gardé avant l'enregistrement.</p>
+      <button class="vynt-button" type="submit">{{ icone("icon_sauvegarder") }}Enregistrer la grille</button>
+    </div>
   </form>
 </section>
 {% from "_macros.html" import icone %}
