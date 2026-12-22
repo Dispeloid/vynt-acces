@@ -92,7 +92,7 @@
   <h2 id="titre-communs">Erreurs sur l'ensemble du site</h2>
   <p>Les constats automatiques, regroupés par règle. Une erreur présente sur toutes les pages vient souvent du gabarit commun (en-tête, menu, pied de page) : la corriger une fois la corrige partout.</p>
   {% for g in v.constats_communs %}
-  <article class="constat" aria-labelledby="commun-{{ loop.index }}">
+  <article class="constat constat--{{ g.priorite }}" aria-labelledby="commun-{{ loop.index }}">
     <h3 id="commun-{{ loop.index }}" class="constat__titre">{{ g.titre }}</h3>
     <p class="constat__pastilles">{{ priorite(g.priorite) }} {{ pastille("Critère " ~ g.critere_rgaa) }} {% if g.toutes_les_pages %}{{ pastille("Sur toutes les pages", "alerte") }}{% else %}{{ pastille(g.pages | length ~ " page(s) sur " ~ av.total) }}{% endif %}</p>
     {% if g.recommandation %}<p>{{ g.recommandation }}{% if g.lien_rgaa %} · <a href="{{ g.lien_rgaa }}">fiche du critère {{ g.critere_rgaa }}<span class="visuellement-cache"> (site du RGAA)</span></a>{% endif %}</p>{% endif %}

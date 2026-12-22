@@ -70,6 +70,8 @@
   <symbol id="icon_piece_jointe" viewBox="0 0 24 24" fill="none"><path d="M16 10L9 17H8L7 16V15L15 7L17.5 6.5L19 8V11L10 20H7L4 17V14L13 5" stroke-width="1.5" stroke="currentColor"/></symbol>
   <symbol id="icon_plein_ecran" viewBox="0 0 24 24" fill="none"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15" stroke-width="1.5" stroke="currentColor"/></symbol>
   <symbol id="icon_position" viewBox="0 0 24 24" fill="none"><path d="M8 3H16L20 7V13L12 21L4 13V7L8 3ZM10 7H14L15 8V11L14 12H10L9 11V8L10 7Z" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_pouce_bas" viewBox="0 0 24 24" fill="none"><path d="M17 14H21V4H17M17 14V4M17 14L13 21H11L10 20V15H4L3 14V12L5 5L6 4H17" stroke-width="1.5" stroke="currentColor"/></symbol>
+  <symbol id="icon_pouce_haut" viewBox="0 0 24 24" fill="none"><path d="M7 10H3V20H7M7 10V20M7 10L11 3H13L14 4V9H20L21 10V12L19 19L18 20H7" stroke-width="1.5" stroke="currentColor"/></symbol>
   <symbol id="icon_profil" viewBox="0 0 24 24" fill="none"><path d="M10 3H14L16 5V9L14 11H10L8 9V5L10 3ZM3 21V17L7 13H17L21 17V21H3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
   <symbol id="icon_recherche" viewBox="0 0 24 24" fill="none"><path d="M16 16L21 21M7 3H13L17 7V13L13 17H7L3 13V7L7 3Z" stroke-width="1.5" stroke="currentColor"/></symbol>
   <symbol id="icon_retirer" viewBox="0 0 24 24" fill="none"><path d="M3 12H21" stroke-width="1.5" stroke="currentColor"/></symbol>

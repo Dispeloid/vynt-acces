@@ -1,6 +1,9 @@
 /* Généré par scripts/build-tokens.mjs. Ne pas modifier à la main. */
 :root {
   color-scheme: dark;
+  --duration-fast: 200ms;
+  --duration-slow: 450ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --neutral-50: #EDE6DC;
   --neutral-100: #D8D2CE;
   --neutral-200: #BBB4B5;
@@ -151,6 +154,8 @@
   --grid-columns-desktop: 12;
   --size-1312: 1312px;
   --size-720: 720px;
+  --size-44: 44px;
+  --opacity-80: 80%;
   --bg-primary: var(--neutral-950);
   --bg-secondary: var(--neutral-900);
   --bg-tertiary: var(--neutral-800);
@@ -160,10 +165,6 @@
   --text-on-accent: var(--neutral-50);
   --text-error: var(--error-100);
   --text-accent: var(--red-100);
-  --border-default: var(--neutral-400);
-  --border-focus: var(--neutral-50);
-  --border-subtle: var(--neutral-800);
-  --border-error: var(--error-600);
   --button-height: var(--spacing-600);
   --button-min-width: var(--spacing-2000);
   --button-primary-bg: var(--accent);
@@ -175,10 +176,15 @@
   --button-secondary-text: var(--text-primary);
   --button-secondary-bg-hover: var(--bg-tertiary);
   --button-secondary-bg-pressed: var(--bg-primary);
+  --border-default: var(--neutral-400);
+  --border-focus: var(--neutral-50);
+  --border-subtle: var(--neutral-800);
+  --border-error: var(--error-600);
   --accent: var(--red-600);
   --accent-hover: var(--red-700);
   --accent-pressed: var(--red-800);
   --accent-subtle: var(--red-100);
+  --accent-graphic: var(--red-500);
   --link-default: var(--text-primary);
   --link-hover: var(--neutral-50);
   --status-warning-bg: var(--warning-100);
@@ -206,6 +212,14 @@
   --grid-margin-desktop: var(--spacing-800);
   --grid-max-width: var(--size-1312);
   --text-max-width: var(--size-720);
+  --target-min: var(--size-44);
+  --bevel-100: var(--spacing-100);
+  --bevel-150: var(--spacing-150);
+  --bevel-300: var(--spacing-300);
+  --bevel-400: var(--spacing-400);
+  --bevel-600: var(--spacing-600);
+  --opacity-surface: var(--opacity-80);
+  --blur-surface: var(--spacing-100);
   --font-size-hero: 64px;
   --font-size-h1: 48px;
   --font-size-h2: 36px;
@@ -215,7 +229,7 @@
   --font-size-body: 16px;
   --font-size-body-small: 14px;
   --font-size-label: 12px;
-  --font-family-heading: "Fraunces", serif;
+  --font-family-heading: "Fraunces Variable", "Fraunces", serif;
   --font-family-body: "IBM Plex Sans", sans-serif;
   --font-family-code: "IBM Plex Mono", monospace;
   --font-family-hud: "Orbitron", sans-serif;
@@ -233,6 +247,7 @@
   --line-height-hud: 1.2;
   --letter-spacing-h1: -0.01em;
   --letter-spacing-hud: 0.08em;
+  --font-weight-extrabold: 800;
   --stroke-default: 1.5px;
   --stroke-focus: 2px;
   --stroke-border: 1px;
@@ -252,10 +267,6 @@
   --text-on-accent: var(--neutral-50);
   --text-error: var(--error-100);
   --text-accent: var(--red-100);
-  --border-default: var(--neutral-400);
-  --border-focus: var(--neutral-50);
-  --border-subtle: var(--neutral-800);
-  --border-error: var(--error-600);
   --button-height: var(--spacing-600);
   --button-min-width: var(--spacing-2000);
   --button-primary-bg: var(--accent);
@@ -267,10 +278,15 @@
   --button-secondary-text: var(--text-primary);
   --button-secondary-bg-hover: var(--bg-tertiary);
   --button-secondary-bg-pressed: var(--bg-primary);
+  --border-default: var(--neutral-400);
+  --border-focus: var(--neutral-50);
+  --border-subtle: var(--neutral-800);
+  --border-error: var(--error-600);
   --accent: var(--red-600);
   --accent-hover: var(--red-700);
   --accent-pressed: var(--red-800);
   --accent-subtle: var(--red-100);
+  --accent-graphic: var(--red-500);
   --link-default: var(--text-primary);
   --link-hover: var(--neutral-50);
   --status-warning-bg: var(--warning-100);
@@ -298,6 +314,14 @@
   --grid-margin-desktop: var(--spacing-800);
   --grid-max-width: var(--size-1312);
   --text-max-width: var(--size-720);
+  --target-min: var(--size-44);
+  --bevel-100: var(--spacing-100);
+  --bevel-150: var(--spacing-150);
+  --bevel-300: var(--spacing-300);
+  --bevel-400: var(--spacing-400);
+  --bevel-600: var(--spacing-600);
+  --opacity-surface: var(--opacity-80);
+  --blur-surface: var(--spacing-100);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -310,10 +334,6 @@
   --text-on-accent: var(--neutral-50);
   --text-error: var(--error-800);
   --text-accent: var(--red-700);
-  --border-default: var(--neutral-400);
-  --border-focus: var(--neutral-950);
-  --border-subtle: var(--neutral-200);
-  --border-error: var(--error-600);
   --button-height: var(--spacing-600);
   --button-min-width: var(--spacing-2000);
   --button-primary-bg: var(--accent);
@@ -325,10 +345,15 @@
   --button-secondary-text: var(--text-primary);
   --button-secondary-bg-hover: var(--bg-tertiary);
   --button-secondary-bg-pressed: var(--bg-primary);
+  --border-default: var(--neutral-400);
+  --border-focus: var(--neutral-950);
+  --border-subtle: var(--neutral-200);
+  --border-error: var(--error-600);
   --accent: var(--red-600);
   --accent-hover: var(--red-700);
   --accent-pressed: var(--red-800);
   --accent-subtle: var(--red-100);
+  --accent-graphic: var(--red-600);
   --link-default: var(--text-primary);
   --link-hover: var(--neutral-950);
   --status-warning-bg: var(--warning-100);
@@ -356,4 +381,12 @@
   --grid-margin-desktop: var(--spacing-800);
   --grid-max-width: var(--size-1312);
   --text-max-width: var(--size-720);
+  --target-min: var(--size-44);
+  --bevel-100: var(--spacing-100);
+  --bevel-150: var(--spacing-150);
+  --bevel-300: var(--spacing-300);
+  --bevel-400: var(--spacing-400);
+  --bevel-600: var(--spacing-600);
+  --opacity-surface: var(--opacity-80);
+  --blur-surface: var(--spacing-100);
 }

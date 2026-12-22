@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ titre_page }} · VYNT Acces</title>
+  <script>
+    // Thème avant l'affichage (pas de flash) : choix mémorisé, sinon réglage du système. Sombre par défaut.
+    (() => {
+      let t = null;
+      try { t = localStorage.getItem("vynt-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="stylesheet" href="/static/vynt-ui/tokens.css?v={{ VERSION_STATIQUE }}">
   <link rel="stylesheet" href="/static/vynt-ui/components.css?v={{ VERSION_STATIQUE }}">
   <link rel="stylesheet" href="/static/app.css?v={{ VERSION_STATIQUE }}">
@@ -13,24 +22,67 @@
 </head>
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
-  <header class="entete">
-    <div class="conteneur entete__ligne">
-      <a class="marque" href="/"><img class="marque__logo" src="/static/vynt-ui/logo-symbole.svg" alt="">VYNT Acces</a>
-      <nav aria-label="Navigation principale">
-        <ul class="menu">
-          <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>{{ icone("icon_ajouter") }}Nouvelle analyse</a></li>
-          <li><a href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>{{ icone("icon_historique") }}Historique</a></li>
+  <header class="vynt-header">
+    <div class="vynt-header__bar">
+      <a class="vynt-header__signature" href="/" aria-label="VYNT Acces, accueil">
+        <img class="vynt-header__symbol" src="/static/vynt-ui/logo-symbole.svg" alt="">
+        <span>VYNT<span class="vynt-header__signature-accent">/</span>Acces</span>
+      </a>
+
+      <nav class="vynt-header__nav" aria-label="Navigation principale">
+        <button class="vynt-header__button vynt-header__menu-only" type="button" popovertarget="menu" aria-label="Menu">
+          <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-24.svg?v={{ VERSION_STATIQUE }}#icon_menu"></use></svg>
+        </button>
+        <ul class="vynt-header__list" id="menu" popover>
+          <li><a class="vynt-nav-item" href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Nouvelle analyse</a></li>
+          <li><a class="vynt-nav-item" href="/historique" {% if request.url.path == "/historique" %}aria-current="page"{% endif %}>Historique</a></li>
+          <li class="vynt-header__menu-only">
+          <button class="vynt-toggle vynt-toggle--theme" type="button" data-bascule-theme>
+            <span class="vynt-toggle__rest">
+              <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-24.svg?v={{ VERSION_STATIQUE }}#icon_soleil"></use></svg>
+              <span class="vynt-toggle__name">Passer au thème clair</span>
+            </span>
+            <span class="vynt-toggle__active">
+              <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-24.svg?v={{ VERSION_STATIQUE }}#icon_lune"></use></svg>
+              <span class="vynt-toggle__name">Passer au thème sombre</span>
+            </span>
+          </button>
+          </li>
         </ul>
       </nav>
+
+      <!-- Enveloppe : .vynt-toggle (inline-flex) passerait devant .vynt-header__wide-only (display: none) -->
+      <div class="vynt-header__wide-only">
+          <button class="vynt-toggle vynt-toggle--theme" type="button" data-bascule-theme>
+            <span class="vynt-toggle__rest">
+              <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-24.svg?v={{ VERSION_STATIQUE }}#icon_soleil"></use></svg>
+              <span class="vynt-toggle__name">Passer au thème clair</span>
+            </span>
+            <span class="vynt-toggle__active">
+              <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-24.svg?v={{ VERSION_STATIQUE }}#icon_lune"></use></svg>
+              <span class="vynt-toggle__name">Passer au thème sombre</span>
+            </span>
+          </button>
+      </div>
     </div>
   </header>
-  <main id="contenu" class="conteneur" tabindex="-1">
+  <main id="contenu" class="vynt-container page" tabindex="-1">
     {% block parcours %}{% endblock %}
     {% block contenu %}{% endblock %}
   </main>
-  <footer class="pied">
-    <div class="conteneur">
-      <p>VYNT Acces aide à repérer et corriger des défauts d'accessibilité. Il ne certifie ni la conformité RGAA, ni WCAG, ni EN 301 549.</p>
+  <footer class="vynt-footer">
+    <div class="vynt-container vynt-footer__row">
+      <p class="vynt-footer__mention">VYNT Acces aide à repérer et corriger des défauts d'accessibilité. Il ne certifie ni la conformité RGAA, ni WCAG, ni EN 301 549.</p>
+      <ul class="vynt-footer__list" role="list">
+        <li><a class="vynt-link" href="https://accessibilite.numerique.gouv.fr/methode/criteres-et-tests/">Critères RGAA 4.1.2</a></li>
+        <li><span class="vynt-footer__version">VYNT UI v0.9.0</span></li>
+        <li>
+          <a class="vynt-link" href="#contenu">
+            Haut de page
+            <svg aria-hidden="true" focusable="false"><use href="/static/vynt-ui/sprite-16.svg?v={{ VERSION_STATIQUE }}#icon_haut"></use></svg>
+          </a>
+        </li>
+      </ul>
     </div>
   </footer>
 </body>

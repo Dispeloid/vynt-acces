@@ -80,7 +80,7 @@ Un audit peut être rejoué sans navigateur à partir de ses fichiers bruts : `-
 | Dossier | Contenu |
 |---|---|
 | `scripts/` | Moteur d'audit, audit de design system, rapports |
-| `web/` | Application FastAPI, gabarits, tokens VYNT UI |
+| `web/` | Application FastAPI, gabarits, VYNT UI v0.9.0 (thèmes sombre et clair) |
 | `rules/` | Correspondances axe-core vers RGAA, consignes manuelles, critères du RGAA 4.1.2 |
 | `schemas/` | Schéma JSON du rapport |
 | `examples/` | Tokens et spécification de design system d'exemple |
